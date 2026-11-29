@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import FlightWorkspace from './components/FlightWorkspace'
 import PlatformShell from './components/PlatformShell'
-import DigitalTwinWorkspace from './components/twin/DigitalTwinWorkspace'
 import { projectFromLocation, projectUrl, type ProjectId } from './lib/projectRoute'
 
 export default function App() {
@@ -21,7 +20,7 @@ export default function App() {
 
   return (
     <PlatformShell activeProject={project} onSelectProject={selectProject}>
-      {project === 'flight' ? <FlightWorkspace /> : <DigitalTwinWorkspace />}
+      <FlightWorkspace />
     </PlatformShell>
   )
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Boxes, Building2, Plane, Radio } from 'lucide-react'
+import { Boxes, Plane, Radio } from 'lucide-react'
 import type { ProjectId } from '../lib/projectRoute'
 
 interface Props {
@@ -9,8 +9,7 @@ interface Props {
 }
 
 const projects = [
-  { id: 'flight' as const, label: '飞行轨迹', shortLabel: '飞行', icon: Plane },
-  { id: 'digital-twin' as const, label: '数字孪生', shortLabel: '孪生', icon: Building2 },
+  { id: 'flight' as const, label: 'Indoor UAV Planner', shortLabel: 'UAV', icon: Plane },
 ]
 
 export default function PlatformShell({ activeProject, onSelectProject, children }: Props) {
