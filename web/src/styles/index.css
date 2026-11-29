@@ -31,12 +31,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Keep Cesium branding while removing the on-screen attribution copy. */
-.cesium-credit-textContainer,
-.cesium-credit-expand-link {
-  display: none !important;
-}
-
 .platform-shell {
   width: 100%;
   height: 100%;
@@ -250,9 +244,7 @@ button:focus-visible {
   background: #081416;
 }
 
-.twin-scene,
-.twin-scene > .cesium-widget,
-.twin-scene > .cesium-widget > canvas {
+.twin-scene {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -274,7 +266,7 @@ button:focus-visible {
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .three-twin-layer canvas {
@@ -305,10 +297,6 @@ button:focus-visible {
   height: 4px;
   border-radius: 50%;
   background: #f2bf62;
-}
-
-.twin-workspace .cesium-viewer-bottom {
-  bottom: 69px !important;
 }
 
 .twin-assets,
@@ -992,10 +980,6 @@ button:focus-visible {
   .twin-scene__engine-badge {
     display: none;
   }
-
-  .twin-workspace .cesium-viewer-bottom {
-    bottom: 66px !important;
-  }
 }
 
 @media (max-width: 520px) {
@@ -1036,5 +1020,271 @@ button:focus-visible {
 
   .twin-time strong {
     font-size: 11px;
+  }
+}
+
+/* 2D Top-Down Indoor Map Editor & Planner Side Panel */
+.planner-panel {
+  position: absolute;
+  z-index: 1000;
+  top: 64px;
+  right: 16px;
+  bottom: 16px;
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(99, 230, 190, 0.35);
+  border-radius: 8px;
+  background: rgba(7, 17, 20, 0.92);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.planner-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid #24383b;
+}
+
+.planner-panel__eyebrow {
+  display: block;
+  color: #63817a;
+  font: 9px Consolas, monospace;
+}
+
+.planner-panel__header h2 {
+  color: #edf4f2;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.planner-panel__badge {
+  padding: 3px 7px;
+  border: 1px solid #2f5b52;
+  border-radius: 4px;
+  background: #102722;
+  color: #63e6be;
+  font: 10px Consolas, monospace;
+}
+
+.planner-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.planner-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planner-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.planner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8fa9a3;
+  font-size: 11px;
+}
+
+.planner-mono {
+  color: #63e6be;
+  font: 600 12px Consolas, monospace;
+}
+
+.planner-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #2d494d;
+  border-radius: 5px;
+  background: #0d1f23;
+  color: #e7f8f2;
+  font-size: 12px;
+}
+
+.planner-select--compact {
+  width: 124px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.planner-range {
+  width: 100%;
+  accent-color: #63e6be;
+  cursor: pointer;
+}
+
+.planner-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.planner-tool-btn {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #284145;
+  border-radius: 5px;
+  background: #0e1e22;
+  color: #9bb3ae;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.planner-tool-btn[data-active="true"] {
+  border-color: #63e6be;
+  background: rgba(99, 230, 190, 0.18);
+  color: #79f2d0;
+  font-weight: 600;
+}
+
+.planner-obs-dims {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.planner-obs-dims label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 10px Consolas, monospace;
+  color: #8fa9a3;
+}
+
+.planner-obs-dims input {
+  width: 100%;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #2d494d;
+  border-radius: 4px;
+  background: #0d1f23;
+  color: #e7f8f2;
+  font: 11px Consolas, monospace;
+}
+
+.planner-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.planner-canvas {
+  display: block;
+  border: 1px solid #2b4c50;
+  border-radius: 6px;
+  cursor: crosshair;
+  background: #071316;
+}
+
+.planner-canvas-footer {
+  display: flex;
+  justify-content: space-between;
+  color: #7ea09a;
+  font: 10px Consolas, monospace;
+}
+
+.planner-algo-group {
+  display: flex;
+  gap: 6px;
+}
+
+.planner-chip {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #2b4549;
+  border-radius: 4px;
+  background: #0d1f23;
+  color: #8ea7a2;
+  font: 600 11px Consolas, monospace;
+  cursor: pointer;
+}
+
+.planner-chip[data-active="true"] {
+  border-color: #63e6be;
+  background: rgba(99, 230, 190, 0.2);
+  color: #7ff4d3;
+}
+
+.planner-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.planner-run-btn {
+  flex: 1;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #4dd8b5;
+  border-radius: 6px;
+  background: #145348;
+  color: #eafff9;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.planner-run-btn:hover:not(:disabled) {
+  background: #1a6d5f;
+}
+
+.planner-run-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.planner-icon-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #2c474b;
+  border-radius: 6px;
+  background: #0f2125;
+  color: #9bb3ae;
+  cursor: pointer;
+}
+
+.planner-icon-btn:hover {
+  color: #63e6be;
+  border-color: #4dd8b5;
+}
+
+.planner-error {
+  color: #ff6b6b;
+  font-size: 11px;
+}
+
+@media (max-width: 860px) {
+  .planner-panel {
+    width: calc(100% - 24px);
+    left: 12px;
+    right: 12px;
+    top: auto;
+    height: 46%;
   }
 }

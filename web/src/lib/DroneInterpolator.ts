@@ -1,9 +1,9 @@
 import type { DroneState } from '../types/drone'
 
 export interface InterpolatedState {
-  lng: number
-  lat: number
-  alt: number
+  x: number
+  y: number
+  z: number
   heading: number
   pitch: number
   roll: number
@@ -39,9 +39,9 @@ export class DroneInterpolator {
     for (const [id, target] of this.targets) {
       const current = this.currents.get(id)
       if (!current) continue
-      current.lng += (target.lng - current.lng) * t
-      current.lat += (target.lat - current.lat) * t
-      current.alt += (target.alt - current.alt) * t
+      current.x += (target.x - current.x) * t
+      current.y += (target.y - current.y) * t
+      current.z += (target.z - current.z) * t
       current.heading = lerpAngleDeg(current.heading, target.heading, t)
       current.pitch += (target.pitch - current.pitch) * t
       current.roll += (target.roll - current.roll) * t
@@ -55,9 +55,9 @@ export class DroneInterpolator {
 
 function toInterpolatedState(state: DroneState): InterpolatedState {
   return {
-    lng: state.lng,
-    lat: state.lat,
-    alt: state.alt,
+    x: state.x,
+    y: state.y,
+    z: state.z,
     heading: state.heading,
     pitch: state.pitch,
     roll: state.roll,

@@ -1,9 +1,9 @@
 import type { DroneFleet, DroneState } from '../types/drone'
 
 const telemetryFields = [
-  'lng',
-  'lat',
-  'alt',
+  'x',
+  'y',
+  'z',
   'heading',
   'pitch',
   'roll',

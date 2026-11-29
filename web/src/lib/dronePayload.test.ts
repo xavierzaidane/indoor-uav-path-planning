@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { parseDronePayload } from './dronePayload'
 
 const telemetry = {
-  droneId: 'uav-001', lng: 113, lat: 22, alt: 100,
-  heading: 90, pitch: 1, roll: 2, speed: 10, battery: 99, timestamp: 1,
+  droneId: 'uav-001', x: -3.5, y: 1.8, z: 4.2,
+  heading: 90, pitch: 1, roll: 2, speed: 1.8, battery: 99, timestamp: 1,
 }
 
 describe('parseDronePayload', () => {

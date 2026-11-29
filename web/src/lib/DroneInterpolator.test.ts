@@ -3,8 +3,8 @@ import { DroneInterpolator, lerpAngleDeg, lerpAngleRad } from './DroneInterpolat
 import type { DroneState } from '../types/drone'
 
 const state: DroneState = {
-  droneId: 'uav-001', lng: 113, lat: 22, alt: 100,
-  heading: 350, pitch: 0, roll: 0, speed: 10, battery: 100, timestamp: 1,
+  droneId: 'uav-001', x: -4, y: 1.5, z: 2,
+  heading: 350, pitch: 0, roll: 0, speed: 1.8, battery: 100, timestamp: 1,
 }
 
 describe('angle interpolation', () => {
@@ -18,14 +18,14 @@ describe('DroneInterpolator', () => {
   it('initializes immediately and converges toward new telemetry', () => {
     const interpolator = new DroneInterpolator()
     interpolator.setTarget(state.droneId, state)
-    expect(interpolator.get(state.droneId)?.lng).toBe(113)
+    expect(interpolator.get(state.droneId)?.x).toBe(-4)
 
-    interpolator.setTarget(state.droneId, { ...state, lng: 114, heading: 10 })
+    interpolator.setTarget(state.droneId, { ...state, x: 2, heading: 10 })
     interpolator.tick(0.1)
 
     const current = interpolator.get(state.droneId)
-    expect(current?.lng).toBeGreaterThan(113)
-    expect(current?.lng).toBeLessThan(114)
+    expect(current?.x).toBeGreaterThan(-4)
+    expect(current?.x).toBeLessThan(2)
     expect(current?.heading).toBeGreaterThan(350)
   })
 })
