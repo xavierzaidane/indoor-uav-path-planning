@@ -1,3 +1,10 @@
+import {
+  buildExportPayload,
+  downloadFile,
+  makeExportFilename,
+  toCsv,
+  type ExportContext,
+} from '../lib/exportResults'
 import type { DroneState, PlanResponse } from '../types/drone'
 
 interface Props {
@@ -12,6 +19,7 @@ interface Props {
   planning?: boolean
   planResult?: PlanResponse | null
   planError?: string | null
+  exportContext?: ExportContext | null
 }
 
 export default function HUD({
@@ -26,6 +34,7 @@ export default function HUD({
   planning = false,
   planResult = null,
   planError = null,
+  exportContext = null,
 }: Props) {
   const results = planResult?.results ?? []
   const wpVals = planResult?.waypointValidation ?? []
@@ -53,6 +62,24 @@ export default function HUD({
       plannerStatusLabel = 'INFEASIBLE (FAIL)'
       plannerStatusColor = '#ff6b6b'
     }
+  }
+
+  const canExport = Boolean(planResult && exportContext && results.length > 0)
+
+  const handleExportCsv = () => {
+    if (!planResult || !exportContext) return
+    const payload = buildExportPayload(exportContext, planResult)
+    downloadFile(makeExportFilename(exportContext.map.id, 'csv'), toCsv(payload), 'text/csv;charset=utf-8')
+  }
+
+  const handleExportJson = () => {
+    if (!planResult || !exportContext) return
+    const payload = buildExportPayload(exportContext, planResult)
+    downloadFile(
+      makeExportFilename(exportContext.map.id, 'json'),
+      JSON.stringify(payload, null, 2),
+      'application/json;charset=utf-8',
+    )
   }
 
   return (
@@ -245,6 +272,47 @@ export default function HUD({
             )}
           </div>
         )}
+
+        <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+          <button
+            type="button"
+            data-testid="export-csv-btn"
+            disabled={!canExport}
+            onClick={handleExportCsv}
+            style={{
+              flex: 1,
+              padding: '4px 8px',
+              fontSize: 10.5,
+              fontFamily: 'inherit',
+              borderRadius: 4,
+              border: '1px solid rgba(99,230,190,0.4)',
+              background: canExport ? 'rgba(99,230,190,0.14)' : 'rgba(255,255,255,0.04)',
+              color: canExport ? '#63e6be' : '#5b7270',
+              cursor: canExport ? 'pointer' : 'not-allowed',
+            }}
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            data-testid="export-json-btn"
+            disabled={!canExport}
+            onClick={handleExportJson}
+            style={{
+              flex: 1,
+              padding: '4px 8px',
+              fontSize: 10.5,
+              fontFamily: 'inherit',
+              borderRadius: 4,
+              border: '1px solid rgba(147,197,253,0.4)',
+              background: canExport ? 'rgba(147,197,253,0.14)' : 'rgba(255,255,255,0.04)',
+              color: canExport ? '#93c5fd' : '#5b7270',
+              cursor: canExport ? 'pointer' : 'not-allowed',
+            }}
+          >
+            Export JSON
+          </button>
+        </div>
       </div>
 
       {missionError && !backendOnline && (

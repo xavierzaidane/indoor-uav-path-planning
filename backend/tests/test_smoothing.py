@@ -24,7 +24,7 @@ from engine.occupancy_grid import (
 )
 from engine.planner import plan_route
 from engine.presets import build_failure_cases_preset, build_family_house_preset
-from engine.smoother import smooth_bspline
+from engine.smoother import smooth_bspline, smooth_corner_rounding
 from main import app
 
 
@@ -256,3 +256,96 @@ def test_api_plan_full_metrics() -> None:
         assert traj[0]["speed"] == 0.0
         assert traj[-1]["speed"] == 0.0
         assert traj[-1]["t"] > 0.0
+
+
+def test_corner_rounding_l_turn_arc_curvature() -> None:
+    """90-degree L-turn around a distant obstacle should fillet at r=1.0 -> kappa_max ~ 1.0."""
+    cfg = IndoorMapConfig(
+        id="l_turn_test",
+        name="L-Turn Test",
+        widthX=10.0,
+        depthZ=10.0,
+        heightY=3.0,
+        resolution=0.1,
+        uavRadius=0.35,
+        obstacles=[
+            Obstacle3D(
+                id="far-block",
+                name="Far Inner Block",
+                kind="pillar",
+                position=Vector3M(x=-2.0, y=0.0, z=2.0),
+                size=Vector3M(x=1.2, y=3.0, z=1.2),
+            )
+        ],
+    )
+    grid = OccupancyGrid3D(cfg)
+    raw = [(-3.0, 1.5, 0.0), (0.0, 1.5, 0.0), (0.0, 1.5, 3.0)]
+    sm = smooth_corner_rounding(grid, raw, anchor_indices=[0, 2], sample_ds=0.1)
+
+    assert sm.status == "ok"
+    assert sm.colliding_segments == []
+    assert sm.attempt_used == 0
+    assert np.allclose(sm.points[0], raw[0], atol=1e-6)
+    assert np.allclose(sm.points[-1], raw[-1], atol=1e-6)
+
+    kappa = compute_curvature(sm.d1, sm.d2)
+    assert float(np.max(kappa)) == pytest.approx(1.0, rel=1e-3)
+    for i in range(len(sm.points) - 1):
+        assert grid.is_segment_free(tuple(sm.points[i]), tuple(sm.points[i + 1]))
+
+
+def test_corner_rounding_radius_ladder_shrinks_near_obstacle() -> None:
+    """When an obstacle sits close to the inner corner, radius ladder shrinks and stays collision-free."""
+    cfg = IndoorMapConfig(
+        id="cr_ladder_test",
+        name="CR Ladder Test",
+        widthX=10.0,
+        depthZ=10.0,
+        heightY=3.0,
+        resolution=0.1,
+        uavRadius=0.35,
+        obstacles=[
+            Obstacle3D(
+                id="inner-block",
+                name="Inner Corner Block",
+                kind="pillar",
+                position=Vector3M(x=0.8, y=0.0, z=-0.8),
+                size=Vector3M(x=1.4, y=3.0, z=1.4),
+            )
+        ],
+    )
+    grid = OccupancyGrid3D(cfg)
+    raw = [(-0.5, 1.5, -2.5), (-0.5, 1.5, 0.5), (2.5, 1.5, 0.5)]
+    sm = smooth_corner_rounding(grid, raw, anchor_indices=[0, 2], sample_ds=0.1)
+
+    assert sm.status == "ok"
+    assert sm.attempt_used > 0  # largest radius r=1.0 collided, ladder shrank radius
+    assert sm.colliding_segments == []
+    for i in range(len(sm.points) - 1):
+        assert grid.is_segment_free(tuple(sm.points[i]), tuple(sm.points[i + 1]))
+
+
+def test_api_corner_rounding_differs_from_bspline() -> None:
+    """API smoothing='corner_rounding' must produce distinct metrics from 'bspline'."""
+    client = TestClient(app)
+    preset = build_family_house_preset()
+    wps = [wp.model_dump() for wp in preset.defaultWaypoints]
+
+    res_bs = client.post(
+        "/api/plan",
+        json={"mapId": "family_house", "algorithms": ["astar"], "smoothing": "bspline", "waypoints": wps},
+    )
+    res_cr = client.post(
+        "/api/plan",
+        json={"mapId": "family_house", "algorithms": ["astar"], "smoothing": "corner_rounding", "waypoints": wps},
+    )
+    assert res_bs.status_code == 200
+    assert res_cr.status_code == 200
+
+    m_bs = res_bs.json()["results"][0]["metrics"]
+    m_cr = res_cr.json()["results"][0]["metrics"]
+    assert m_bs["feasible"] is True
+    assert m_cr["feasible"] is True
+    assert (m_bs["smoothnessIndex"] != m_cr["smoothnessIndex"]) or (
+        m_bs["maxCurvature"] != m_cr["maxCurvature"]
+    )

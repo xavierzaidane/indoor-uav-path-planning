@@ -1,0 +1,211 @@
+scenario,map_id,algorithm,seed,smoother,feasible,planner_ok,smoothing_status,failure_reason,raw_length_m,smoothed_length_m,smoothness_index,max_curvature,min_turn_radius_m,max_speed_mps,flight_time_s,energy_proxy,planning_time_ms,smoothing_time_ms,nodes_expanded
+family_house,family_house,astar,,bspline,True,True,ok,,13.0630,12.3337,2.9682,2.0489,0.4881,2.5000,8.1416,14.3923,175.7013,22.1996,19939
+family_house,family_house,astar,,corner_rounding,True,True,ok,,13.0630,12.3459,2.5045,1.6536,0.6047,2.5000,9.2401,13.7644,175.7013,103.6161,19939
+family_house,family_house,rrt_star,0,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.2034,12.8204,8.2422,3.0714,0.3256,2.5000,9.2843,18.2441,2356.0272,15.0565,4668
+family_house,family_house,rrt_star,0,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.2034,12.7301,14.1526,5.0000,0.2000,2.5000,10.6424,17.0073,2356.0272,28.3725,4668
+family_house,family_house,rrt_star,1,bspline,True,True,ok,,12.9865,12.6039,3.5788,2.7654,0.3616,2.5000,8.1562,15.0101,1726.5620,15.0539,4642
+family_house,family_house,rrt_star,1,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.9865,12.5881,12.3092,5.0000,0.2000,2.5000,10.6317,14.4122,1726.5620,28.1673,4642
+family_house,family_house,rrt_star,2,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.9947,12.7186,4.9891,3.3507,0.2984,2.5000,8.8784,15.8160,2798.6007,21.3674,4601
+family_house,family_house,rrt_star,2,corner_rounding,True,True,ok,,12.9947,12.5720,3.7942,1.8853,0.5304,2.5000,9.9782,14.6672,2798.6007,14.9399,4601
+family_house,family_house,rrt_star,3,bspline,True,True,ok,,12.8936,12.7089,3.7466,1.9181,0.5213,2.5000,8.8522,17.1638,2041.8851,33.9053,4616
+family_house,family_house,rrt_star,3,corner_rounding,True,True,ok,,12.8936,12.7228,2.4219,1.1744,0.8515,2.5000,9.8761,16.4396,2041.8851,46.5249,4616
+family_house,family_house,rrt_star,4,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.2792,12.8224,5.8136,3.8159,0.2621,2.5000,8.6779,16.9114,1697.7339,15.3763,4111
+family_house,family_house,rrt_star,4,corner_rounding,True,True,ok,,13.2792,12.6323,3.8171,1.8682,0.5353,2.4274,10.1856,15.5678,1697.7339,9.0425,4111
+family_house,family_house,rrt_star,5,bspline,True,True,ok,,13.0132,12.6732,3.4542,2.0370,0.4909,2.5000,8.4669,15.8125,1678.4408,16.7957,4624
+family_house,family_house,rrt_star,5,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.0132,12.6752,13.3791,5.0000,0.2000,2.5000,11.3223,15.1338,1678.4408,29.6786,4624
+family_house,family_house,rrt_star,6,bspline,True,True,ok,,13.0383,12.7316,3.1616,1.8296,0.5466,2.5000,8.1948,15.3050,1648.4718,15.1231,4514
+family_house,family_house,rrt_star,6,corner_rounding,True,True,ok,,13.0383,12.6109,3.2621,2.0816,0.4804,2.5000,9.5661,14.5717,1648.4718,8.8907,4514
+family_house,family_house,rrt_star,7,bspline,True,True,ok,,12.7808,12.5299,2.1450,2.1104,0.4738,2.5000,7.8254,14.6360,1742.9719,15.2146,4730
+family_house,family_house,rrt_star,7,corner_rounding,True,True,ok,,12.7808,12.4942,3.0702,2.1496,0.4652,2.5000,9.6084,14.2511,1742.9719,8.7965,4730
+family_house,family_house,rrt_star,8,bspline,True,True,ok,,12.8061,12.5957,3.2787,2.4872,0.4021,2.5000,8.2782,15.8943,1615.5511,15.1358,4504
+family_house,family_house,rrt_star,8,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.8061,12.5749,5.9019,3.9493,0.2532,2.5000,9.8134,15.6511,1615.5511,8.7886,4504
+family_house,family_house,rrt_star,9,bspline,True,True,ok,,13.0830,12.4350,1.8767,1.3923,0.7182,2.5000,7.7465,14.7754,1667.6708,15.0726,4635
+family_house,family_house,rrt_star,9,corner_rounding,True,True,ok,,13.0830,12.5109,3.1267,1.8159,0.5507,2.5000,9.5738,14.6322,1667.6708,36.7882,4635
+family_house,family_house,rrt_star,10,bspline,True,True,ok,,12.7830,12.4503,1.4800,1.1943,0.8373,2.5000,7.7275,14.8449,1622.5228,14.8263,4574
+family_house,family_house,rrt_star,10,corner_rounding,True,True,ok,,12.7830,12.5362,2.0486,1.0967,0.9119,2.5000,9.6639,14.7905,1622.5228,35.7728,4574
+family_house,family_house,rrt_star,11,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.1683,12.9766,7.7259,4.0585,0.2464,2.5000,8.9668,18.1801,1757.1107,24.1722,4318
+family_house,family_house,rrt_star,11,corner_rounding,True,True,ok,,13.1683,12.8626,6.7340,2.6543,0.3767,2.5000,10.4912,17.6676,1757.1107,27.7045,4318
+family_house,family_house,rrt_star,12,bspline,True,True,ok,,12.7818,12.5939,2.2112,1.5344,0.6517,2.5000,8.0174,15.7326,1701.4817,15.1268,4171
+family_house,family_house,rrt_star,12,corner_rounding,True,True,ok,,12.7818,12.4986,2.4061,1.4492,0.6900,2.5000,9.7067,15.2908,1701.4817,8.9372,4171
+family_house,family_house,rrt_star,13,bspline,True,True,ok,,12.8514,12.6742,1.9448,1.6769,0.5963,2.5000,7.9757,15.6000,1862.4198,15.2601,4536
+family_house,family_house,rrt_star,13,corner_rounding,True,True,ok,,12.8514,12.6022,2.0551,1.0000,1.0000,2.5000,9.7769,15.0163,1862.4198,8.6541,4536
+family_house,family_house,rrt_star,14,bspline,True,True,ok,,13.0186,12.6277,1.8186,1.2869,0.7771,2.5000,7.9596,15.1789,2152.9472,15.4000,4198
+family_house,family_house,rrt_star,14,corner_rounding,True,True,ok,,13.0186,12.5476,2.0266,1.0000,1.0000,2.5000,9.6906,14.6237,2152.9472,11.7893,4198
+family_house,family_house,rrt_star,15,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.8391,12.8391,6.7142,3.3862,0.2953,2.5000,8.7469,18.0580,1644.9258,15.0165,4589
+family_house,family_house,rrt_star,15,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.8391,12.6446,14.9841,5.0000,0.2000,2.5000,11.3121,16.0935,1644.9258,28.5791,4589
+family_house,family_house,rrt_star,16,bspline,True,True,ok,,13.0781,12.7081,3.0710,1.2729,0.7856,2.5000,8.4378,16.1099,1580.1249,30.9266,4429
+family_house,family_house,rrt_star,16,corner_rounding,True,True,ok,,13.0781,12.6202,3.6246,1.6667,0.6000,2.5000,10.0510,15.1064,1580.1249,31.9510,4429
+family_house,family_house,rrt_star,17,bspline,True,True,ok,,12.9106,12.6448,2.4541,1.5739,0.6354,2.5000,8.0373,16.2666,2422.7390,14.8839,4596
+family_house,family_house,rrt_star,17,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.9106,12.6341,12.1484,5.0000,0.2000,2.5000,10.4817,15.7055,2422.7390,28.7127,4596
+family_house,family_house,rrt_star,18,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,13.0295,12.8253,7.4287,3.7235,0.2686,2.5000,8.8374,17.9899,2208.8561,15.6854,4451
+family_house,family_house,rrt_star,18,corner_rounding,True,True,ok,,13.0295,12.7363,3.9352,1.3289,0.7525,2.5000,9.9563,16.6752,2208.8561,37.5275,4451
+family_house,family_house,rrt_star,19,bspline,True,True,ok,,12.9633,12.4953,2.8348,1.8619,0.5371,2.5000,8.0755,15.6249,1665.6535,22.1441,4553
+family_house,family_house,rrt_star,19,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,12.9633,12.4570,5.8524,2.8571,0.3500,2.5000,10.1395,14.8651,1665.6535,35.7895,4553
+warehouse,warehouse,astar,,bspline,True,True,ok,,21.9025,21.1513,2.0705,2.1454,0.4661,2.5000,10.9831,22.3447,625.5328,88.7841,46379
+warehouse,warehouse,astar,,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,21.9025,21.1112,4.3826,5.2598,0.1901,2.5000,12.9941,21.8502,625.5328,42.0451,46379
+warehouse,warehouse,rrt_star,0,bspline,True,True,ok,,23.2369,21.4860,0.6696,0.7071,1.4142,2.5000,10.7247,25.0961,1250.9943,14.1067,3684
+warehouse,warehouse,rrt_star,0,corner_rounding,True,True,ok,,23.2369,21.5333,1.2750,1.0000,1.0000,2.5000,12.8706,24.7332,1250.9943,15.1892,3684
+warehouse,warehouse,rrt_star,1,bspline,True,True,ok,,25.7846,23.4484,1.8654,1.9480,0.5134,2.5000,11.8607,30.0611,1126.0709,17.5858,3851
+warehouse,warehouse,rrt_star,1,corner_rounding,True,True,ok,,25.7846,23.2433,1.6033,1.0000,1.0000,2.5000,13.6922,28.7727,1126.0709,16.9376,3851
+warehouse,warehouse,rrt_star,2,bspline,True,True,ok,,24.1539,22.1859,0.9531,0.9101,1.0988,2.5000,11.0594,23.3087,2867.4924,42.3522,3767
+warehouse,warehouse,rrt_star,2,corner_rounding,True,True,ok,,24.1539,22.1933,1.4367,1.0000,1.0000,2.5000,13.2024,23.0204,2867.4924,45.4190,3767
+warehouse,warehouse,rrt_star,3,bspline,True,True,ok,,23.0460,21.4583,0.9563,0.9568,1.0451,2.5000,10.8865,24.6444,1860.9286,39.3337,3812
+warehouse,warehouse,rrt_star,3,corner_rounding,True,True,ok,,23.0460,21.4448,1.4062,1.0986,0.9103,2.5000,12.9256,24.4136,1860.9286,21.9276,3812
+warehouse,warehouse,rrt_star,4,bspline,True,True,ok,,22.9099,21.2693,0.8884,0.9378,1.0663,2.5000,10.7899,22.9591,1540.2017,34.5195,3856
+warehouse,warehouse,rrt_star,4,corner_rounding,True,True,ok,,22.9099,21.2478,1.2801,1.0000,1.0000,2.5000,12.8334,22.7642,1540.2017,20.0006,3856
+warehouse,warehouse,rrt_star,5,bspline,True,True,ok,,24.0504,21.5434,0.7465,0.8168,1.2243,2.5000,10.7153,24.0655,1608.2697,15.2730,3763
+warehouse,warehouse,rrt_star,5,corner_rounding,True,True,ok,,24.0504,21.5933,1.2939,1.0000,1.0000,2.5000,12.9023,23.7469,1608.2697,15.6319,3763
+warehouse,warehouse,rrt_star,6,bspline,True,True,ok,,22.9077,21.4481,0.9454,0.9688,1.0322,2.5000,10.8296,24.9539,1231.6144,29.5349,3730
+warehouse,warehouse,rrt_star,6,corner_rounding,True,True,ok,,22.9077,21.4251,1.4425,1.0000,1.0000,2.5000,12.9941,24.5516,1231.6144,16.7113,3730
+warehouse,warehouse,rrt_star,7,bspline,True,True,ok,,23.3014,21.4854,0.6036,0.6030,1.6583,2.5000,10.6787,24.4955,1052.0355,14.6278,3839
+warehouse,warehouse,rrt_star,7,corner_rounding,True,True,ok,,23.3014,21.5496,1.2802,1.0000,1.0000,2.5000,12.8792,24.1787,1052.0355,14.0661,3839
+warehouse,warehouse,rrt_star,8,bspline,True,True,ok,,33.3074,21.4478,1.5028,1.7618,0.5676,2.5000,11.0106,24.3312,990.2746,26.5588,3662
+warehouse,warehouse,rrt_star,8,corner_rounding,True,True,ok,,33.3074,21.3289,1.2305,1.0000,1.0000,2.5000,12.7709,23.8935,990.2746,14.5575,3662
+warehouse,warehouse,rrt_star,9,bspline,True,True,ok,,23.5452,21.4639,0.7085,0.7508,1.3320,2.5000,10.7322,25.4824,1020.7098,13.3210,3770
+warehouse,warehouse,rrt_star,9,corner_rounding,True,True,ok,,23.5452,21.4961,1.2671,1.0000,1.0000,2.5000,12.8524,25.0607,1020.7098,13.0929,3770
+warehouse,warehouse,rrt_star,10,bspline,True,True,ok,,36.8487,22.0025,1.0337,1.2452,0.8031,2.5000,11.0742,28.3587,950.9402,14.0160,3711
+warehouse,warehouse,rrt_star,10,corner_rounding,True,True,ok,,36.8487,22.0019,1.7743,1.2429,0.8046,2.5000,13.3374,27.5577,950.9402,13.7847,3711
+warehouse,warehouse,rrt_star,11,bspline,True,True,ok,,22.6184,21.2200,1.9903,2.3240,0.4303,2.5000,11.0102,23.5518,920.6888,24.0434,3691
+warehouse,warehouse,rrt_star,11,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,22.6184,21.1665,3.3816,2.8571,0.3500,2.5000,12.9586,23.1124,920.6888,33.9846,3691
+warehouse,warehouse,rrt_star,12,bspline,True,True,ok,,22.1530,21.2411,0.7840,0.8703,1.1491,2.5000,10.7345,22.0428,953.2568,24.1415,3885
+warehouse,warehouse,rrt_star,12,corner_rounding,True,True,ok,,22.1530,21.2387,1.2328,1.0000,1.0000,2.5000,12.8277,22.0010,953.2568,13.4065,3885
+warehouse,warehouse,rrt_star,13,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,38.8569,36.2746,278.6843,53.7812,0.0186,2.5000,19.5569,44.1589,912.2361,42.3549,3644
+warehouse,warehouse,rrt_star,13,corner_rounding,True,True,ok,,38.8569,35.8112,3.2657,1.1439,0.8742,2.5000,19.7957,43.1356,912.2361,25.0830,3644
+warehouse,warehouse,rrt_star,14,bspline,True,True,ok,,23.1721,21.7333,1.3965,1.3783,0.7255,2.5000,11.1078,26.9790,970.5706,24.8512,3951
+warehouse,warehouse,rrt_star,14,corner_rounding,True,True,ok,,23.1721,21.7274,2.0737,1.9496,0.5129,2.5000,13.1046,26.6674,970.5706,13.7610,3951
+warehouse,warehouse,rrt_star,15,bspline,True,True,ok,,23.2107,21.4141,1.5407,1.8652,0.5361,2.5000,11.0105,22.7272,909.5040,24.3010,3595
+warehouse,warehouse,rrt_star,15,corner_rounding,True,True,ok,,23.2107,21.3027,1.2224,1.0000,1.0000,2.5000,12.7572,22.3953,909.5040,13.3163,3595
+warehouse,warehouse,rrt_star,16,bspline,True,True,ok,,23.2929,21.6060,1.7856,2.0873,0.4791,2.5000,11.1205,25.9081,987.8624,25.0681,3877
+warehouse,warehouse,rrt_star,16,corner_rounding,True,True,ok,,23.2929,21.5353,2.1042,1.6667,0.6000,2.5000,13.0216,25.4552,987.8624,28.7947,3877
+warehouse,warehouse,rrt_star,17,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,23.5619,21.3543,2.8343,2.9350,0.3407,2.5000,11.1737,24.8055,918.6233,34.3434,3666
+warehouse,warehouse,rrt_star,17,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,23.5619,21.2592,3.4374,2.8571,0.3500,2.5000,13.0020,24.1229,918.6233,33.7791,3666
+warehouse,warehouse,rrt_star,18,bspline,True,True,ok,,22.3787,21.2691,1.7117,1.5694,0.6372,2.5000,11.0277,24.2200,922.0345,34.7172,3716
+warehouse,warehouse,rrt_star,18,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,22.3787,21.2238,3.6632,2.8571,0.3500,2.5000,13.1915,23.6973,922.0345,35.0022,3716
+warehouse,warehouse,rrt_star,19,bspline,True,True,ok,,24.1041,21.2990,1.4505,1.7930,0.5577,2.5000,10.9442,22.1188,938.6643,23.7024,3841
+warehouse,warehouse,rrt_star,19,corner_rounding,True,True,ok,,24.1041,21.2001,1.1938,1.0000,1.0000,2.5000,12.7031,21.8475,938.6643,13.1585,3841
+fc_narrow_door,failure_cases,astar,,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,10.5801,0.0000,0
+fc_narrow_door,failure_cases,astar,,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,10.5801,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,0,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0176,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,0,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0176,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,1,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0068,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,1,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0068,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,2,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0058,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,2,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0058,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,3,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,3,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,4,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,4,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,5,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,5,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,6,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0057,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,6,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0057,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,7,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0051,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,7,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0051,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,8,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,8,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,9,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,9,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,10,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,10,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,11,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,11,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,12,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,12,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,13,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,13,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,14,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,14,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0054,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,15,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,15,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,16,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,16,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,17,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0056,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,17,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0056,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,18,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,18,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0053,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,19,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_narrow_door,failure_cases,rrt_star,19,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (disconnected free space),,,,,,,,,0.0052,0.0000,0
+fc_blocked_goal,failure_cases,astar,,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0051,0.0000,0
+fc_blocked_goal,failure_cases,astar,,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0051,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,0,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0047,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,0,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0047,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,1,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,1,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,2,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0051,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,2,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0051,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,3,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0044,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,3,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0044,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,4,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,4,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,5,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,5,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,6,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,6,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,7,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,7,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,8,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,8,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,9,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0042,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,9,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0042,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,10,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0045,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,10,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0045,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,11,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0042,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,11,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0042,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,12,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,12,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,13,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,13,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,14,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,14,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0041,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,15,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,15,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0043,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,16,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,16,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,17,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,17,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,18,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,18,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0039,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,19,bspline,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_blocked_goal,failure_cases,rrt_star,19,corner_rounding,False,False,skipped,"Goal (4.00, 1.20, 3.00) is not free (cell=1: physical obstacle)",,,,,,,,,0.0040,0.0000,0
+fc_uturn,failure_cases,astar,,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,2.9973,2.9521,12.2765,4.0472,0.2471,1.2154,3.9348,5.4220,9.6454,8.7243,1502
+fc_uturn,failure_cases,astar,,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,2.9973,2.8861,13.9987,5.9774,0.1673,1.1932,4.1131,4.4068,9.6454,3.5793,1502
+fc_uturn,failure_cases,rrt_star,0,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,346.0201,0.0000,877
+fc_uturn,failure_cases,rrt_star,0,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,346.0201,0.0000,877
+fc_uturn,failure_cases,rrt_star,1,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,343.0479,0.0000,916
+fc_uturn,failure_cases,rrt_star,1,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,343.0479,0.0000,916
+fc_uturn,failure_cases,rrt_star,2,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,333.2616,0.0000,835
+fc_uturn,failure_cases,rrt_star,2,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,333.2616,0.0000,835
+fc_uturn,failure_cases,rrt_star,3,bspline,False,True,corner_cutting_collision,corner_cutting_collision: smoothed B-spline trajectory intersects obstacle/inflated zone on 2 segment(s),3.4483,3.4403,52.9933,17.4406,0.0573,1.4679,4.5009,6.7097,364.8888,10.7918,975
+fc_uturn,failure_cases,rrt_star,3,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.4483,3.0841,9.2227,2.8571,0.3500,1.2742,4.1264,5.3733,364.8888,6.5636,975
+fc_uturn,failure_cases,rrt_star,4,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,349.0787,0.0000,915
+fc_uturn,failure_cases,rrt_star,4,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,349.0787,0.0000,915
+fc_uturn,failure_cases,rrt_star,5,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,349.2843,0.0000,901
+fc_uturn,failure_cases,rrt_star,5,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,349.2843,0.0000,901
+fc_uturn,failure_cases,rrt_star,6,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.1870,3.2604,25.0002,7.8168,0.1279,1.4730,4.1875,6.3416,324.0005,8.3027,808
+fc_uturn,failure_cases,rrt_star,6,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.1870,3.2335,12.5446,4.5044,0.2220,1.2193,4.4391,5.3311,324.0005,14.8957,808
+fc_uturn,failure_cases,rrt_star,7,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2321,3.2447,53.5962,18.0732,0.0553,1.3616,4.3726,6.4825,346.5570,11.6055,891
+fc_uturn,failure_cases,rrt_star,7,corner_rounding,False,True,corner_cutting_collision,corner_cutting_collision: smoothed corner-rounded trajectory intersects obstacle/inflated zone on 14 segment(s),3.2321,3.3172,16.1359,5.0000,0.2000,1.2988,4.4993,5.8849,346.5570,16.7076,891
+fc_uturn,failure_cases,rrt_star,8,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,350.8924,0.0000,903
+fc_uturn,failure_cases,rrt_star,8,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,350.8924,0.0000,903
+fc_uturn,failure_cases,rrt_star,9,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2766,3.2898,28.8446,10.9949,0.0910,1.2330,4.6066,6.8967,348.7861,10.7643,911
+fc_uturn,failure_cases,rrt_star,9,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2766,3.1809,16.4278,5.0000,0.2000,1.1829,4.4895,5.7931,348.7861,8.8917,911
+fc_uturn,failure_cases,rrt_star,10,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,347.6502,0.0000,901
+fc_uturn,failure_cases,rrt_star,10,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,347.6502,0.0000,901
+fc_uturn,failure_cases,rrt_star,11,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2018,3.2799,20.3470,7.3697,0.1357,1.2667,4.3633,6.9480,397.6906,11.2633,929
+fc_uturn,failure_cases,rrt_star,11,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2018,3.0973,17.9907,5.0000,0.2000,1.1730,4.5031,5.5778,397.6906,10.8301,929
+fc_uturn,failure_cases,rrt_star,12,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,369.3297,0.0000,919
+fc_uturn,failure_cases,rrt_star,12,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,369.3297,0.0000,919
+fc_uturn,failure_cases,rrt_star,13,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,360.8395,0.0000,892
+fc_uturn,failure_cases,rrt_star,13,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,360.8395,0.0000,892
+fc_uturn,failure_cases,rrt_star,14,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,342.7865,0.0000,911
+fc_uturn,failure_cases,rrt_star,14,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,342.7865,0.0000,911
+fc_uturn,failure_cases,rrt_star,15,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,358.6643,0.0000,897
+fc_uturn,failure_cases,rrt_star,15,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,358.6643,0.0000,897
+fc_uturn,failure_cases,rrt_star,16,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,339.0853,0.0000,888
+fc_uturn,failure_cases,rrt_star,16,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,339.0853,0.0000,888
+fc_uturn,failure_cases,rrt_star,17,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,358.7957,0.0000,908
+fc_uturn,failure_cases,rrt_star,17,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,358.7957,0.0000,908
+fc_uturn,failure_cases,rrt_star,18,bspline,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2303,3.3104,25.9375,8.2309,0.1215,1.3147,4.3278,6.8940,313.6321,8.4830,803
+fc_uturn,failure_cases,rrt_star,18,corner_rounding,False,True,kinematic_limit_exceeded,Kinematic turning radius / lateral acceleration limit exceeded,3.2303,3.0940,17.5658,5.0000,0.2000,1.1992,4.4726,5.4211,313.6321,8.5135,803
+fc_uturn,failure_cases,rrt_star,19,bspline,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,326.7997,0.0000,842
+fc_uturn,failure_cases,rrt_star,19,corner_rounding,False,False,skipped,No collision-free path found on segment Start -> Goal (RRT* exhausted 3000 iterations),,,,,,,,,326.7997,0.0000,842

@@ -11,21 +11,17 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from engine.feasibility import check_kinematics, compute_curvature, velocity_profile
-from engine.metrics import evaluate_trajectory
 from engine.occupancy_grid import (
     IndoorMapConfig,
     Obstacle3D,
     OccupancyGrid3D,
     Vector3M,
 )
+from engine.pipeline import SmoothingMethod, SmoothingStatus, evaluate_route
 from engine.planner import plan_route
 from engine.presets import get_presets
-from engine.smoother import smooth_bspline, smooth_none
 
 PlannerAlgorithm = Literal["astar", "rrt_star"]
-SmoothingMethod = Literal["bspline", "corner_rounding", "none"]
-SmoothingStatus = Literal["ok", "corner_cutting_collision", "kinematic_limit_exceeded", "skipped"]
 
 
 class KinematicConstraints(BaseModel):
@@ -191,110 +187,50 @@ def plan_path(req: PlanRequest) -> PlanResponse:
     for algo in req.algorithms:
         rrt_params = {"seed": req.rrtSeed} if (algo == "rrt_star" and req.rrtSeed is not None) else None
         route_res = plan_route(grid, req.waypoints, algo, rrt_params=rrt_params)
-
-        if not route_res.feasible:
-            results.append(
-                AlgorithmResult(
-                    algorithm=algo,
-                    rawPath=[],
-                    smoothedTrajectory=[],
-                    metrics=EvaluationMetrics(
-                        feasible=False,
-                        failureReason=route_res.failure_reason,
-                        smoothingStatus="skipped",
-                        pathLengthM=0.0,
-                        smoothedLengthM=0.0,
-                        smoothnessIndex=0.0,
-                        maxCurvature=0.0,
-                        maxSpeedMpS=0.0,
-                        speedFeasible=False,
-                        energyProxyJ=0.0,
-                        planningTimeMs=round(route_res.planning_time_ms, 3),
-                        nodesExpanded=route_res.nodes_expanded,
-                    ),
-                )
-            )
-            continue
-
-        if req.smoothing == "none":
-            sm_res = smooth_none(grid, route_res.raw_path)
-        else:
-            sm_res = smooth_bspline(grid, route_res.raw_path, route_res.anchor_indices)
-
-        kappa = compute_curvature(sm_res.d1, sm_res.d2)
-        speed, t_arr = velocity_profile(
-            sm_res.points,
-            kappa,
-            req.constraints.maxSpeed,
-            req.constraints.maxAccel,
-            stop_indices=sm_res.vertex_indices or None,
-        )
-        kin_ok, kin_reason = check_kinematics(kappa, req.constraints.maxCurvature)
-        traj_metrics = evaluate_trajectory(
-            sm_res.points, kappa, speed, req.constraints.maxSpeed
+        pipe = evaluate_route(
+            grid,
+            route_res,
+            req.smoothing,
+            max_speed=req.constraints.maxSpeed,
+            max_accel=req.constraints.maxAccel,
+            max_curvature=req.constraints.maxCurvature,
         )
 
-        colliding_pts: set[int] = set()
-        for seg_idx in sm_res.colliding_segments:
-            colliding_pts.add(seg_idx)
-            colliding_pts.add(seg_idx + 1)
-
-        if sm_res.status == "corner_cutting_collision":
-            smoothing_status: SmoothingStatus = "corner_cutting_collision"
-            overall_feasible = False
-            failure_reason: Optional[str] = (
-                "corner_cutting_collision: smoothed B-spline intersects obstacle/inflated "
-                f"zone on {len(sm_res.colliding_segments)} segment(s)"
+        smoothed_points: list[TrajectoryPoint] = [
+            TrajectoryPoint(
+                x=round(float(pipe.points[i][0]), 4),
+                y=round(float(pipe.points[i][1]), 4),
+                z=round(float(pipe.points[i][2]), 4),
+                t=round(float(pipe.t[i]), 3),
+                speed=round(float(pipe.speed[i]), 3),
+                curvature=round(float(pipe.kappa[i]), 4),
+                feasible=pipe.point_feasible[i],
             )
-        elif not kin_ok:
-            smoothing_status = "kinematic_limit_exceeded"
-            overall_feasible = False
-            failure_reason = kin_reason
-        else:
-            smoothing_status = "ok"
-            overall_feasible = True
-            failure_reason = None
+            for i in range(len(pipe.points))
+        ]
 
-        smoothed_points: list[TrajectoryPoint] = []
-        for i in range(len(sm_res.points)):
-            pt = sm_res.points[i]
-            k_i = float(kappa[i])
-            pt_feasible = (i not in colliding_pts) and (
-                k_i <= req.constraints.maxCurvature + 1e-9
-            )
-            smoothed_points.append(
-                TrajectoryPoint(
-                    x=round(float(pt[0]), 4),
-                    y=round(float(pt[1]), 4),
-                    z=round(float(pt[2]), 4),
-                    t=round(float(t_arr[i]), 3),
-                    speed=round(float(speed[i]), 3),
-                    curvature=round(k_i, 4),
-                    feasible=pt_feasible,
-                )
-            )
-
-        if overall_feasible and first_feasible_path is None:
+        if pipe.feasible and first_feasible_path is None and smoothed_points:
             first_feasible_path = [
                 Vector3M(x=p.x, y=p.y, z=p.z) for p in smoothed_points
             ]
 
+        tm = pipe.trajectory_metrics
         results.append(
             AlgorithmResult(
                 algorithm=algo,
-                rawPath=route_res.raw_path,
+                rawPath=route_res.raw_path if route_res.feasible else [],
                 smoothedTrajectory=smoothed_points,
                 metrics=EvaluationMetrics(
-                    feasible=overall_feasible,
-                    failureReason=failure_reason,
-                    smoothingStatus=smoothing_status,
-                    pathLengthM=round(route_res.path_length_m, 3),
-                    smoothedLengthM=round(traj_metrics.smoothed_length_m, 3),
-                    smoothnessIndex=round(traj_metrics.smoothness_index, 4),
-                    maxCurvature=round(traj_metrics.max_curvature, 4),
-                    maxSpeedMpS=round(traj_metrics.max_speed_mps, 3),
-                    speedFeasible=traj_metrics.speed_feasible,
-                    energyProxyJ=round(traj_metrics.energy_proxy_j, 2),
+                    feasible=pipe.feasible,
+                    failureReason=pipe.failure_reason,
+                    smoothingStatus=pipe.smoothing_status,
+                    pathLengthM=round(route_res.path_length_m, 3) if route_res.feasible else 0.0,
+                    smoothedLengthM=round(tm.smoothed_length_m, 3),
+                    smoothnessIndex=round(tm.smoothness_index, 4),
+                    maxCurvature=round(tm.max_curvature, 4),
+                    maxSpeedMpS=round(tm.max_speed_mps, 3),
+                    speedFeasible=tm.speed_feasible,
+                    energyProxyJ=round(tm.energy_proxy_j, 2),
                     planningTimeMs=round(route_res.planning_time_ms, 3),
                     nodesExpanded=route_res.nodes_expanded,
                 ),

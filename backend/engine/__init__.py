@@ -15,6 +15,7 @@ from .occupancy_grid import (
     OccupancyGrid3D,
     Vector3M,
 )
+from .pipeline import PipelineResult, evaluate_route
 from .planner import RouteResult, plan_route
 from .presets import (
     build_failure_cases_preset,
@@ -23,7 +24,12 @@ from .presets import (
     get_presets,
 )
 from .rrt_star import RRTStarResult, rrt_star
-from .smoother import SmoothingResult, smooth_bspline, smooth_none
+from .smoother import (
+    SmoothingResult,
+    smooth_bspline,
+    smooth_corner_rounding,
+    smooth_none,
+)
 
 __all__ = [
     "FREE",
@@ -39,8 +45,11 @@ __all__ = [
     "rrt_star",
     "RouteResult",
     "plan_route",
+    "PipelineResult",
+    "evaluate_route",
     "SmoothingResult",
     "smooth_bspline",
+    "smooth_corner_rounding",
     "smooth_none",
     "KINEMATIC_FAILURE",
     "compute_curvature",

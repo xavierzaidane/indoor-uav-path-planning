@@ -133,12 +133,7 @@ export default function FlightWorkspace() {
         algorithms,
         smoothing,
         waypoints: allWaypoints,
-        constraints: {
-          maxSpeed: 2.5,
-          maxAccel: 1.5,
-          maxCurvature: 2.857,
-          uavRadius: activeMap.uavRadius,
-        },
+        constraints: planConstraints,
         obstaclesOverride: customObstacles.length > 0 ? allObstacles : undefined,
       })
       setPlanResult(response)
@@ -149,6 +144,27 @@ export default function FlightWorkspace() {
       setPlanning(false)
     }
   }
+
+  const planConstraints = useMemo(
+    () => ({
+      maxSpeed: 2.5,
+      maxAccel: 1.5,
+      maxCurvature: 2.857,
+      uavRadius: activeMap.uavRadius,
+    }),
+    [activeMap.uavRadius],
+  )
+
+  const exportContext = useMemo(
+    () => ({
+      map: activeMap,
+      obstacles: allObstacles,
+      waypoints: allWaypoints,
+      constraints: planConstraints,
+      smoothing,
+    }),
+    [activeMap, allObstacles, allWaypoints, planConstraints, smoothing],
+  )
 
   const selectedDrone = selectedId ? fleet[selectedId] ?? null : null
 
@@ -178,6 +194,7 @@ export default function FlightWorkspace() {
         planning={planning}
         planResult={planResult}
         planError={planError}
+        exportContext={exportContext}
       />
 
       <IndoorMapEditor

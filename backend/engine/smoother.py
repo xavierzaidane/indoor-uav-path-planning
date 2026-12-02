@@ -13,7 +13,7 @@ from .occupancy_grid import OccupancyGrid3D, Point3D, _unpack_point
 
 SmoothingStatus = Literal["ok", "corner_cutting_collision"]
 
-# Retry ladder: (densify_step_m, smoothing_sigma_m) from smoothest to tightest interpolation
+# Retry ladder for B-spline: (densify_step_m, smoothing_sigma_m) from smoothest to tightest
 DEFAULT_ATTEMPTS: Tuple[Tuple[float, float], ...] = (
     (1.0, 0.10),
     (1.0, 0.03),
@@ -21,6 +21,9 @@ DEFAULT_ATTEMPTS: Tuple[Tuple[float, float], ...] = (
     (0.5, 0.0),
     (0.25, 0.0),
 )
+
+# Retry ladder for Corner-Rounding: fillet radius (m) from widest/smoothest to tightest
+DEFAULT_FILLET_RADII: Tuple[float, ...] = (1.0, 0.6, 0.35, 0.2)
 
 
 @dataclass
@@ -276,6 +279,223 @@ def smooth_bspline(
             colliding_segments=colliding,
             attempt_used=idx,
             vertex_indices=[],
+        )
+        if not colliding:
+            return res
+        last_result = res
+
+    assert last_result is not None
+    return last_result
+
+
+def _build_corner_rounded_curve(
+    pts: np.ndarray,
+    anchor_set: set[int],
+    radius: float,
+    sample_ds: float,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[int]]:
+    """Build a G1 circular-arc corner-rounded 3D polyline with analytic d1/d2."""
+    n = len(pts)
+    # Precompute fillet geometry for each interior vertex
+    # entry[i] = None (no fillet) or (T_in, T_out, C, r_eff, theta, e1, e2)
+    fillets: List[
+        Optional[Tuple[np.ndarray, np.ndarray, np.ndarray, float, float, np.ndarray, np.ndarray]]
+    ] = [None] * n
+
+    for i in range(1, n - 1):
+        if i in anchor_set:
+            continue
+        v_in = pts[i] - pts[i - 1]
+        v_out = pts[i + 1] - pts[i]
+        l_in = float(np.linalg.norm(v_in))
+        l_out = float(np.linalg.norm(v_out))
+        if l_in <= 1e-6 or l_out <= 1e-6:
+            continue
+        u_in = v_in / l_in
+        u_out = v_out / l_out
+        cos_theta = float(np.clip(np.dot(u_in, u_out), -1.0, 1.0))
+        theta = math.acos(cos_theta)
+        if theta <= 1e-4 or theta >= math.pi - 1e-4:
+            continue
+
+        tan_half = math.tan(theta * 0.5)
+        cos_half = math.cos(theta * 0.5)
+        # Clamp trim distance to <= 49% of each adjacent segment so adjacent fillets never overlap
+        d_max = 0.49 * min(l_in, l_out)
+        d = min(radius * tan_half, d_max)
+        if d <= 1e-4:
+            continue
+
+        r_eff = d / tan_half
+        t_in = pts[i] - d * u_in
+        t_out = pts[i] + d * u_out
+
+        bisector = u_out - u_in
+        b_norm = float(np.linalg.norm(bisector))
+        if b_norm <= 1e-9:
+            continue
+        b_hat = bisector / b_norm
+        center = pts[i] + (r_eff / cos_half) * b_hat
+        e1 = (t_in - center) / r_eff
+        e2 = u_in
+        fillets[i] = (t_in, t_out, center, r_eff, theta, e1, e2)
+
+    out_pts: List[np.ndarray] = []
+    out_d1: List[np.ndarray] = []
+    out_d2: List[np.ndarray] = []
+    vertex_indices: List[int] = []
+
+    def _append_sample(p: np.ndarray, d1_v: np.ndarray, d2_v: np.ndarray) -> None:
+        if out_pts and float(np.linalg.norm(p - out_pts[-1])) <= 1e-6:
+            return
+        out_pts.append(p)
+        out_d1.append(d1_v)
+        out_d2.append(d2_v)
+
+    def _append_straight(a: np.ndarray, b: np.ndarray) -> None:
+        vec = b - a
+        dist = float(np.linalg.norm(vec))
+        if dist <= 1e-6:
+            return
+        tangent = vec / dist
+        zero = np.zeros(3, dtype=np.float64)
+        steps = max(1, int(math.ceil(dist / max(sample_ds, 1e-3))))
+        for s in range(steps + 1):
+            _append_sample(a + vec * (s / steps), tangent, zero)
+
+    cur_start = pts[0]
+    for i in range(1, n):
+        f = fillets[i] if i < n - 1 else None
+        if f is None:
+            _append_straight(cur_start, pts[i])
+            if 0 < i < n - 1:
+                vertex_indices.append(max(0, len(out_pts) - 1))
+            cur_start = pts[i]
+        else:
+            t_in, t_out, center, r_eff, theta, e1, e2 = f
+            _append_straight(cur_start, t_in)
+
+            arc_len = r_eff * theta
+            arc_steps = max(2, int(math.ceil(arc_len / max(sample_ds, 1e-3))))
+            for s in range(arc_steps + 1):
+                phi = theta * (s / arc_steps)
+                c_p = math.cos(phi)
+                s_p = math.sin(phi)
+                p = center + r_eff * (c_p * e1 + s_p * e2)
+                d1_v = -s_p * e1 + c_p * e2
+                d2_v = -(c_p * e1 + s_p * e2) / r_eff
+                _append_sample(p, d1_v, d2_v)
+            cur_start = t_out
+
+    if not out_pts:
+        return pts.copy(), np.zeros_like(pts), np.zeros_like(pts), []
+
+    arr_pts = np.asarray(out_pts, dtype=np.float64)
+    arr_d1 = np.asarray(out_d1, dtype=np.float64)
+    arr_d2 = np.asarray(out_d2, dtype=np.float64)
+    arr_pts[0] = pts[0]
+    arr_pts[-1] = pts[-1]
+    return arr_pts, arr_d1, arr_d2, vertex_indices
+
+
+def _shift_corners_outward(
+    pts: np.ndarray,
+    anchor_set: set[int],
+    radius: float,
+) -> np.ndarray:
+    """Shift non-anchor corners outward along -bisector so circular fillet apex clears the corner."""
+    shifted = pts.copy()
+    n = len(pts)
+    for i in range(1, n - 1):
+        if i in anchor_set:
+            continue
+        v_in = pts[i] - pts[i - 1]
+        v_out = pts[i + 1] - pts[i]
+        l_in = float(np.linalg.norm(v_in))
+        l_out = float(np.linalg.norm(v_out))
+        if l_in <= 1e-6 or l_out <= 1e-6:
+            continue
+        u_in = v_in / l_in
+        u_out = v_out / l_out
+        cos_theta = float(np.clip(np.dot(u_in, u_out), -1.0, 1.0))
+        theta = math.acos(cos_theta)
+        if theta <= 1e-4 or theta >= math.pi - 1e-4:
+            continue
+        tan_half = math.tan(theta * 0.5)
+        cos_half = math.cos(theta * 0.5)
+        d = min(radius * tan_half, 0.49 * min(l_in, l_out))
+        r_eff = d / tan_half
+        # Distance from corner vertex to circular arc midpoint is r_eff * (1/cos(theta/2) - 1)
+        apex_offset = r_eff * (1.0 / cos_half - 1.0) + 0.02
+        bisector = u_out - u_in
+        b_norm = float(np.linalg.norm(bisector))
+        if b_norm > 1e-9:
+            shifted[i] = pts[i] - apex_offset * (bisector / b_norm)
+    return shifted
+
+
+def smooth_corner_rounding(
+    grid: OccupancyGrid3D,
+    raw_path: Sequence[Point3D],
+    anchor_indices: Optional[Sequence[int]] = None,
+    *,
+    sample_ds: float = 0.1,
+    radii: Sequence[float] = DEFAULT_FILLET_RADII,
+) -> SmoothingResult:
+    """Smooth a raw polyline using circular-arc corner rounding with radius retry ladder.
+
+    User inspection waypoints (anchors) are preserved exactly as stop-and-turn vertices,
+    while interior geometric turns are filleted with circular arcs of radius `r` and
+    checked for post-smoothing collision via `grid.is_segment_free()`. If inward fillets
+    clip an obstacle-hugging corner, retries apex-shifted (outward-clearance) fillets.
+    """
+    pts_raw = _to_array(raw_path)
+    if len(pts_raw) < 2:
+        pts = pts_raw.copy()
+        return SmoothingResult(
+            status="ok",
+            points=pts,
+            d1=np.zeros_like(pts),
+            d2=np.zeros_like(pts),
+            colliding_segments=[],
+            attempt_used=0,
+            vertex_indices=[],
+        )
+
+    raw_anchors = set(anchor_indices) if anchor_indices is not None else {0, len(pts_raw) - 1}
+    raw_anchors.add(0)
+    raw_anchors.add(len(pts_raw) - 1)
+    pts_clean, clean_anchors = _deduplicate(pts_raw, raw_anchors)
+
+    if len(pts_clean) < 2:
+        return _straight_line_result(grid, pts_raw[0], pts_raw[-1], sample_ds)
+    if len(pts_clean) == 2:
+        return _straight_line_result(grid, pts_clean[0], pts_clean[1], sample_ds)
+
+    pruned, pruned_anchors = _los_prune_with_anchors(grid, pts_clean, clean_anchors)
+    if len(pruned) == 2:
+        return _straight_line_result(grid, pruned[0], pruned[1], sample_ds)
+
+    anchor_set = set(pruned_anchors)
+    # Build candidate schedule: inward fillets first (widest -> tightest), then apex-shifted
+    schedule: List[Tuple[float, bool]] = [(float(r), False) for r in radii]
+    schedule.extend((float(r), True) for r in radii)
+
+    last_result: Optional[SmoothingResult] = None
+    for idx, (radius, shift_outward) in enumerate(schedule):
+        ctrl = _shift_corners_outward(pruned, anchor_set, radius) if shift_outward else pruned
+        pts_s, d1, d2, v_indices = _build_corner_rounded_curve(
+            ctrl, anchor_set, radius, sample_ds
+        )
+        colliding = _check_segments(grid, pts_s)
+        res = SmoothingResult(
+            status="corner_cutting_collision" if colliding else "ok",
+            points=pts_s,
+            d1=d1,
+            d2=d2,
+            colliding_segments=colliding,
+            attempt_used=idx,
+            vertex_indices=v_indices,
         )
         if not colliding:
             return res
