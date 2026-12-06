@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import HUD from './HUD'
-import IndoorMapEditor from './IndoorMapEditor'
-import ThreeTwinLayer from './twin/ThreeTwinLayer'
+import HUD, { type AlgorithmMode } from './HUD'
+import ThreeTwinLayer, { type ZoomCommand } from './twin/ThreeTwinLayer'
+import type { CameraPreset } from './twin/twinData'
 import { useDroneWS } from '../hooks/useDroneWS'
 import { useMission } from '../hooks/useMission'
 import { fetchPresets, requestPlan } from '../lib/plannerApi'
@@ -25,15 +25,15 @@ const FALLBACK_MAP: IndoorMap = {
   uavRadius: 0.35,
   obstacles: [],
   defaultWaypoints: [
-    { x: 0, y: 1.5, z: -3.0 },
-    { x: 0, y: 1.5, z: 0.0 },
-    { x: 0, y: 1.5, z: 3.0 },
+    { x: -4.5, y: 1.5, z: -3.5 },
+    { x: 0.0, y: 1.5, z: 0.0 },
+    { x: 4.5, y: 1.5, z: 3.8 },
   ],
 }
 
 export default function FlightWorkspace() {
-  const { fleet, droneIds, connected } = useDroneWS()
-  const { mission, error: missionError } = useMission()
+  const { fleet, droneIds } = useDroneWS()
+  const { mission } = useMission()
   const [selectedId, setSelectedId] = useState<string>('')
 
   // Backend presets & map editor state
@@ -44,21 +44,40 @@ export default function FlightWorkspace() {
   const [customObstacles, setCustomObstacles] = useState<Obstacle3D[]>([])
   const [activeY, setActiveY] = useState<number>(1.5)
 
-  const [startPoint, setStartPoint] = useState<Vector3M>({ x: 0, y: 1.5, z: -3.0 })
-  const [inspectionWaypoints, setInspectionWaypoints] = useState<Vector3M[]>([{ x: 0, y: 1.5, z: 0.0 }])
-  const [goalPoint, setGoalPoint] = useState<Vector3M>({ x: 0, y: 1.5, z: 3.0 })
+  const [startPoint, setStartPoint] = useState<Vector3M>({ x: -4.5, y: 1.5, z: -3.5 })
+  const [inspectionWaypoints, setInspectionWaypoints] = useState<Vector3M[]>([{ x: 0, y: 1.5, z: 0 }])
+  const [goalPoint, setGoalPoint] = useState<Vector3M>({ x: 4.5, y: 1.5, z: 3.8 })
 
-  const [algorithms, setAlgorithms] = useState<PlannerAlgorithm[]>(['astar'])
+  const [algorithmMode, setAlgorithmMode] = useState<AlgorithmMode>('astar')
   const [smoothing, setSmoothing] = useState<SmoothingMethod>('bspline')
   const [planning, setPlanning] = useState<boolean>(false)
   const [planResult, setPlanResult] = useState<PlanResponse | null>(null)
   const [planError, setPlanError] = useState<string | null>(null)
+
+  // Floating HUD & 3D Diorama interactive states
+  const [activeWaypointIdx, setActiveWaypointIdx] = useState<number>(0)
+  const [uavPlaying, setUavPlaying] = useState<boolean>(true)
+  const [showSafetyZones, setShowSafetyZones] = useState<boolean>(false)
+  const [showObstacleLabels, setShowObstacleLabels] = useState<boolean>(false)
+  const [isTopDown, setIsTopDown] = useState<boolean>(false)
+  const [cameraCommand, setCameraCommand] = useState<{ preset: CameraPreset; revision: number }>({
+    preset: 'overview',
+    revision: 0,
+  })
+  const [zoomCommand, setZoomCommand] = useState<ZoomCommand>({ delta: 0, revision: 0 })
+
+  const algorithms = useMemo<PlannerAlgorithm[]>(() => {
+    if (algorithmMode === 'both') return ['astar', 'rrt_star']
+    return [algorithmMode]
+  }, [algorithmMode])
 
   const applyPresetDefaults = useCallback((map: IndoorMap) => {
     setActiveMapId(map.id)
     setCustomObstacles([])
     setPlanResult(null)
     setPlanError(null)
+    setActiveWaypointIdx(0)
+    setIsTopDown(false)
     const defaultY = map.defaultWaypoints?.[0]?.y ?? Math.min(1.5, Number((map.heightY / 2).toFixed(1)))
     setActiveY(defaultY)
 
@@ -115,14 +134,15 @@ export default function FlightWorkspace() {
     if (found) applyPresetDefaults(found.map)
   }
 
-  const handleToggleAlgorithm = (algo: PlannerAlgorithm) => {
-    setAlgorithms((prev) => {
-      if (prev.includes(algo)) {
-        return prev.length > 1 ? prev.filter((item) => item !== algo) : prev
-      }
-      return [...prev, algo]
-    })
-  }
+  const planConstraints = useMemo(
+    () => ({
+      maxSpeed: 2.5,
+      maxAccel: 1.5,
+      maxCurvature: 2.857,
+      uavRadius: activeMap.uavRadius,
+    }),
+    [activeMap.uavRadius],
+  )
 
   const handleRunPlanner = async () => {
     setPlanning(true)
@@ -145,16 +165,6 @@ export default function FlightWorkspace() {
     }
   }
 
-  const planConstraints = useMemo(
-    () => ({
-      maxSpeed: 2.5,
-      maxAccel: 1.5,
-      maxCurvature: 2.857,
-      uavRadius: activeMap.uavRadius,
-    }),
-    [activeMap.uavRadius],
-  )
-
   const exportContext = useMemo(
     () => ({
       map: activeMap,
@@ -166,10 +176,31 @@ export default function FlightWorkspace() {
     [activeMap, allObstacles, allWaypoints, planConstraints, smoothing],
   )
 
-  const selectedDrone = selectedId ? fleet[selectedId] ?? null : null
+  const handleToggleTopDown = (topDown: boolean) => {
+    setIsTopDown(topDown)
+    setCameraCommand((prev) => ({
+      preset: topDown ? 'top' : 'overview',
+      revision: prev.revision + 1,
+    }))
+  }
+
+  const handleResetCamera = () => {
+    setIsTopDown(false)
+    setCameraCommand((prev) => ({
+      preset: 'overview',
+      revision: prev.revision + 1,
+    }))
+  }
+
+  const handleZoom = (delta: number) => {
+    setZoomCommand((prev) => ({ delta, revision: prev.revision + 1 }))
+  }
 
   return (
-    <section className="project-workspace flight-workspace" aria-label="室内无人机路径规划与仿真">
+    <section
+      className="relative h-full w-full overflow-hidden bg-[#0B0E11]"
+      aria-label="Indoor UAV 3D Path Planner"
+    >
       <ThreeTwinLayer
         selectedId={selectedId}
         fleet={fleet}
@@ -179,25 +210,15 @@ export default function FlightWorkspace() {
         waypoints={allWaypoints}
         planResult={planResult}
         activeAltitude={activeY}
-        running
+        running={uavPlaying}
+        cameraCommand={cameraCommand}
+        zoomCommand={zoomCommand}
+        showSafetyZones={showSafetyZones}
+        showObstacleLabels={showObstacleLabels}
+        highlightedWaypointIndex={activeWaypointIdx}
       />
 
       <HUD
-        droneState={selectedDrone}
-        connected={connected}
-        droneIds={droneIds}
-        selectedId={selectedId}
-        onSelectDrone={setSelectedId}
-        missionName={activeMap.name}
-        missionError={missionError}
-        backendOnline={presets.length > 0 && !presetsError}
-        planning={planning}
-        planResult={planResult}
-        planError={planError}
-        exportContext={exportContext}
-      />
-
-      <IndoorMapEditor
         presets={presets}
         presetsLoading={presetsLoading}
         presetsError={presetsError}
@@ -206,6 +227,10 @@ export default function FlightWorkspace() {
         activeY={activeY}
         onChangeActiveY={setActiveY}
         onSelectPreset={handleSelectPreset}
+        algorithmMode={algorithmMode}
+        onChangeAlgorithmMode={setAlgorithmMode}
+        smoothing={smoothing}
+        onChangeSmoothing={setSmoothing}
         startPoint={startPoint}
         inspectionWaypoints={inspectionWaypoints}
         goalPoint={goalPoint}
@@ -215,6 +240,11 @@ export default function FlightWorkspace() {
         }}
         onAddWaypoint={(p) => {
           setInspectionWaypoints((prev) => [...prev, p])
+          setPlanResult(null)
+        }}
+        onRemoveWaypoint={(idx) => {
+          setInspectionWaypoints((prev) => prev.filter((_, i) => i !== idx))
+          setActiveWaypointIdx(0)
           setPlanResult(null)
         }}
         onSetGoal={(p) => {
@@ -227,16 +257,29 @@ export default function FlightWorkspace() {
         }}
         onClearWaypoints={() => {
           setInspectionWaypoints([])
+          setActiveWaypointIdx(0)
           setPlanResult(null)
         }}
         onResetMap={() => applyPresetDefaults(activeMap)}
-        algorithms={algorithms}
-        onToggleAlgorithm={handleToggleAlgorithm}
-        smoothing={smoothing}
-        onChangeSmoothing={setSmoothing}
-        planResult={planResult}
+        backendOnline={presets.length > 0 && !presetsError}
         planning={planning}
+        planResult={planResult}
+        planError={planError}
         onRunPlanner={() => void handleRunPlanner()}
+        exportContext={exportContext}
+        activeWaypointIdx={activeWaypointIdx}
+        onSelectWaypoint={setActiveWaypointIdx}
+        uavPlaying={uavPlaying}
+        onToggleUavPlaying={setUavPlaying}
+        showSafetyZones={showSafetyZones}
+        onToggleSafetyZones={setShowSafetyZones}
+        showObstacleLabels={showObstacleLabels}
+        onToggleObstacleLabels={setShowObstacleLabels}
+        isTopDown={isTopDown}
+        onToggleTopDown={handleToggleTopDown}
+        onResetCamera={handleResetCamera}
+        onZoomIn={() => handleZoom(1)}
+        onZoomOut={() => handleZoom(-1)}
       />
     </section>
   )

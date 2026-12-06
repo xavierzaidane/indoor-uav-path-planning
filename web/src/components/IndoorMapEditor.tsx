@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { NumberField } from '@base-ui/react/number-field'
+import { Toggle } from '@base-ui/react/toggle'
 import {
   Box,
   Flag,
-  Layers,
   MapPin,
+  Minus,
   Play,
+  Plus,
   RotateCcw,
   Target,
   Trash2,
@@ -18,24 +21,17 @@ import {
 import type {
   IndoorMap,
   Obstacle3D,
-  PlannerAlgorithm,
   PlanResponse,
-  PresetResponse,
-  SmoothingMethod,
   Vector3M,
 } from '../types/drone'
 
 export type MapEditorTool = 'start' | 'waypoint' | 'goal' | 'obstacle'
 
 interface Props {
-  presets: PresetResponse[]
-  presetsLoading: boolean
-  presetsError: string | null
   activeMap: IndoorMap
   obstacles: Obstacle3D[]
   activeY: number
   onChangeActiveY: (y: number) => void
-  onSelectPreset: (mapId: string) => void
   startPoint: Vector3M
   inspectionWaypoints: Vector3M[]
   goalPoint: Vector3M
@@ -45,28 +41,63 @@ interface Props {
   onAddObstacle: (obs: Obstacle3D) => void
   onClearWaypoints: () => void
   onResetMap: () => void
-  algorithms: PlannerAlgorithm[]
-  onToggleAlgorithm: (algo: PlannerAlgorithm) => void
-  smoothing: SmoothingMethod
-  onChangeSmoothing: (method: SmoothingMethod) => void
   planResult: PlanResponse | null
   planning: boolean
   onRunPlanner: () => void
 }
 
-const CANVAS_W = 308
-const CANVAS_H = 236
-const CANVAS_PAD = 22
+const CANVAS_W = 500
+const CANVAS_H = 340
+const CANVAS_PAD = 26
+
+function DimStepper({
+  label,
+  value,
+  min,
+  max,
+  step = 0.2,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  onChange: (next: number) => void
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{label}</span>
+      <NumberField.Root
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(val) => {
+          if (val !== null && Number.isFinite(val)) {
+            onChange(Number(Math.max(min, Math.min(max, val)).toFixed(2)))
+          }
+        }}
+      >
+        <NumberField.Group className="flex h-8 items-center overflow-hidden rounded-lg border border-white/10 bg-[#0B0E11]/80">
+          <NumberField.Decrement className="flex h-full w-7 items-center justify-center text-slate-400 transition hover:bg-white/5 hover:text-white">
+            <Minus size={12} />
+          </NumberField.Decrement>
+          <NumberField.Input className="w-full min-w-0 bg-transparent text-center font-mono text-xs text-slate-100 outline-none" />
+          <NumberField.Increment className="flex h-full w-7 items-center justify-center text-slate-400 transition hover:bg-white/5 hover:text-white">
+            <Plus size={12} />
+          </NumberField.Increment>
+        </NumberField.Group>
+      </NumberField.Root>
+    </div>
+  )
+}
 
 export default function IndoorMapEditor({
-  presets,
-  presetsLoading,
-  presetsError,
   activeMap,
   obstacles,
   activeY,
   onChangeActiveY,
-  onSelectPreset,
   startPoint,
   inspectionWaypoints,
   goalPoint,
@@ -76,10 +107,6 @@ export default function IndoorMapEditor({
   onAddObstacle,
   onClearWaypoints,
   onResetMap,
-  algorithms,
-  onToggleAlgorithm,
-  smoothing,
-  onChangeSmoothing,
   planResult,
   planning,
   onRunPlanner,
@@ -90,7 +117,6 @@ export default function IndoorMapEditor({
   const [obsSize, setObsSize] = useState({ x: 1.2, y: 2.0, z: 1.2 })
   const customObsCounter = useRef(1)
 
-  // Draw 2D top-down slice on HTML5 Canvas
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -104,19 +130,19 @@ export default function IndoorMapEditor({
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-    // Background
-    ctx.fillStyle = '#071316'
+    // Backdrop
+    ctx.fillStyle = '#0B0E11'
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
 
     const { widthX, depthZ, uavRadius } = activeMap
     const vp = computeCanvasViewport(widthX, depthZ, CANVAS_W, CANVAS_H, CANVAS_PAD)
 
-    // Floor area
-    ctx.fillStyle = '#0b1d21'
+    // Floor slab area
+    ctx.fillStyle = '#1B2028'
     ctx.fillRect(vp.offsetX, vp.offsetY, vp.drawW, vp.drawH)
 
-    // 1-meter grid lines
-    ctx.strokeStyle = 'rgba(99, 230, 190, 0.12)'
+    // 1m subtle grid
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
     ctx.lineWidth = 1
     ctx.beginPath()
     for (let x = Math.ceil(-widthX / 2); x <= Math.floor(widthX / 2); x += 1) {
@@ -131,9 +157,9 @@ export default function IndoorMapEditor({
     }
     ctx.stroke()
 
-    // Origin axes crosshair
+    // Origin crosshair
     const origin = worldToCanvas(0, 0, widthX, depthZ, CANVAS_W, CANVAS_H, CANVAS_PAD)
-    ctx.strokeStyle = 'rgba(99, 230, 190, 0.3)'
+    ctx.strokeStyle = 'rgba(212, 255, 51, 0.35)'
     ctx.beginPath()
     ctx.moveTo(origin.px - 6, origin.py)
     ctx.lineTo(origin.px + 6, origin.py)
@@ -142,11 +168,11 @@ export default function IndoorMapEditor({
     ctx.stroke()
 
     // Room boundary
-    ctx.strokeStyle = '#4dd8b5'
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)'
     ctx.lineWidth = 1.5
     ctx.strokeRect(vp.offsetX, vp.offsetY, vp.drawW, vp.drawH)
 
-    // Pass 1: Inflated safety zones for obstacles intersecting activeY
+    // Pass 1: Inflated safety zones
     for (const obs of obstacles) {
       const state = classifyObstacleAtAltitude(obs, activeY, uavRadius)
       if (state === 'clear') continue
@@ -165,10 +191,10 @@ export default function IndoorMapEditor({
 
       ctx.fillStyle =
         state === 'inflated'
-          ? 'rgba(246, 185, 74, 0.24)'
-          : 'rgba(255, 107, 107, 0.16)'
+          ? 'rgba(212, 255, 51, 0.14)'
+          : 'rgba(255, 90, 95, 0.14)'
       ctx.fillRect(topLeft.px, topLeft.py, wPx, hPx)
-      ctx.strokeStyle = 'rgba(255, 190, 85, 0.45)'
+      ctx.strokeStyle = 'rgba(212, 255, 51, 0.35)'
       ctx.setLineDash([3, 3])
       ctx.lineWidth = 1
       ctx.strokeRect(topLeft.px, topLeft.py, wPx, hPx)
@@ -191,14 +217,13 @@ export default function IndoorMapEditor({
       const hPx = obs.size.z * vp.scale
 
       if (state === 'physical') {
-        ctx.fillStyle = obs.status === 'warning' ? 'rgba(245, 158, 11, 0.62)' : 'rgba(42, 82, 88, 0.85)'
+        ctx.fillStyle = obs.status === 'warning' ? 'rgba(255, 90, 95, 0.45)' : 'rgba(51, 59, 70, 0.95)'
         ctx.fillRect(topLeft.px, topLeft.py, wPx, hPx)
-        ctx.strokeStyle = obs.status === 'warning' ? '#fbbf24' : '#69d4bd'
+        ctx.strokeStyle = obs.status === 'warning' ? '#FF5A5F' : '#7A8799'
         ctx.lineWidth = 1.2
         ctx.strokeRect(topLeft.px, topLeft.py, wPx, hPx)
       } else {
-        // Below or above current flight altitude — show ghost outline
-        ctx.strokeStyle = 'rgba(148, 179, 173, 0.35)'
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'
         ctx.setLineDash([4, 3])
         ctx.lineWidth = 1
         ctx.strokeRect(topLeft.px, topLeft.py, wPx, hPx)
@@ -206,7 +231,7 @@ export default function IndoorMapEditor({
       }
     }
 
-    // Path segments
+    // Planned / waypoint segments
     const allWaypoints = [startPoint, ...inspectionWaypoints, goalPoint]
     const segVals = planResult?.segmentValidation
     for (let i = 0; i < allWaypoints.length - 1; i++) {
@@ -217,10 +242,10 @@ export default function IndoorMapEditor({
       ctx.moveTo(a.px, a.py)
       ctx.lineTo(b.px, b.py)
       if (segVal) {
-        ctx.strokeStyle = segVal.isFree ? '#5eead4' : '#ff5d5d'
+        ctx.strokeStyle = segVal.isFree ? '#D4FF33' : '#FF5A5F'
         ctx.setLineDash(segVal.isFree ? [] : [5, 4])
       } else {
-        ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)'
+        ctx.strokeStyle = 'rgba(212, 255, 51, 0.6)'
         ctx.setLineDash([4, 3])
       }
       ctx.lineWidth = 2
@@ -228,20 +253,20 @@ export default function IndoorMapEditor({
       ctx.setLineDash([])
     }
 
-    // Waypoint nodes (Start, Inspection Waypoints, Goal)
+    // Waypoint nodes
     const wpVals = planResult?.waypointValidation
     allWaypoints.forEach((wp, idx) => {
       const pos = worldToCanvas(wp.x, wp.z, widthX, depthZ, CANVAS_W, CANVAS_H, CANVAS_PAD)
       const isStart = idx === 0
       const isGoal = idx === allWaypoints.length - 1
-      const label = isStart ? 'S' : isGoal ? 'G' : `W${idx}`
-      const fill = isStart ? '#22c55e' : isGoal ? '#f43f5e' : '#facc15'
+      const label = isStart ? 'START' : isGoal ? 'GOAL' : `WP-${idx}`
+      const fill = isStart ? '#D4FF33' : isGoal ? '#FF5A5F' : '#FDE047'
       const invalid = wpVals?.[idx] && !wpVals[idx].isFree
 
       if (invalid) {
         ctx.beginPath()
-        ctx.arc(pos.px, pos.py, 10, 0, Math.PI * 2)
-        ctx.strokeStyle = '#ff4d4f'
+        ctx.arc(pos.px, pos.py, 11, 0, Math.PI * 2)
+        ctx.strokeStyle = '#FF5A5F'
         ctx.lineWidth = 2
         ctx.stroke()
       }
@@ -250,23 +275,23 @@ export default function IndoorMapEditor({
       ctx.arc(pos.px, pos.py, 6, 0, Math.PI * 2)
       ctx.fillStyle = fill
       ctx.fill()
-      ctx.strokeStyle = '#071316'
+      ctx.strokeStyle = '#0B0E11'
       ctx.lineWidth = 1.5
       ctx.stroke()
 
-      ctx.fillStyle = '#e7f8f2'
-      ctx.font = 'bold 10px Consolas, monospace'
+      ctx.fillStyle = '#F8FAFC'
+      ctx.font = 'bold 10px Inter, Consolas, monospace'
       ctx.textAlign = 'left'
       ctx.textBaseline = 'bottom'
-      ctx.fillText(label, pos.px + 7, pos.py - 3)
+      ctx.fillText(label, pos.px + 8, pos.py - 3)
     })
 
     // Axis labels
-    ctx.fillStyle = '#7fa39c'
+    ctx.fillStyle = '#94A3B8'
     ctx.font = '10px Consolas, monospace'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
-    ctx.fillText(`X (${widthX}m)`, CANVAS_W / 2, vp.offsetY + vp.drawH + 5)
+    ctx.fillText(`X (${widthX}m)`, CANVAS_W / 2, vp.offsetY + vp.drawH + 6)
 
     ctx.save()
     ctx.translate(10, CANVAS_H / 2)
@@ -301,7 +326,7 @@ export default function IndoorMapEditor({
       const idNum = customObsCounter.current++
       onAddObstacle({
         id: `custom-obs-${Date.now()}-${idNum}`,
-        name: `Custom Obstacle #${idNum}`,
+        name: `Custom Rack #${idNum}`,
         kind: 'rack',
         position: { x: xz.x, y: 0, z: xz.z },
         size: { x: obsSize.x, y: obsSize.y, z: obsSize.z },
@@ -310,221 +335,133 @@ export default function IndoorMapEditor({
     }
   }
 
-  const handleCanvasMove = (evt: React.MouseEvent<HTMLCanvasElement>) => {
-    setHoverXZ(getPointerWorldXZ(evt))
-  }
-
   const maxSliderY = Math.max(0.5, Number((activeMap.heightY - 0.2).toFixed(1)))
 
   return (
-    <aside className="planner-panel" aria-label="2D Top-Down Map Editor" data-testid="indoor-map-editor">
-      <header className="planner-panel__header">
-        <div>
-          <span className="planner-panel__eyebrow">INDOOR 2D SLICE EDITOR</span>
-          <h2>Top-Down Map &amp; Planner</h2>
-        </div>
-        <span className="planner-panel__badge">
-          {activeMap.widthX}×{activeMap.depthZ}×{activeMap.heightY}m
-        </span>
-      </header>
-
-      <div className="planner-panel__body">
-        {/* Preset Selector */}
-        <div className="planner-section">
-          <label className="planner-label" htmlFor="preset-select">
-            <Layers size={13} /> Indoor Map Preset
-          </label>
-          <select
-            id="preset-select"
-            data-testid="preset-select"
-            className="planner-select"
-            value={activeMap.id}
-            disabled={presetsLoading || presets.length === 0}
-            onChange={(e) => onSelectPreset(e.target.value)}
-          >
-            {presets.length > 0 ? (
-              presets.map(({ map }) => (
-                <option key={map.id} value={map.id}>
-                  {map.name}
-                </option>
-              ))
-            ) : (
-              <option value={activeMap.id}>{activeMap.name} (Offline Fallback)</option>
-            )}
-          </select>
-          {presetsError && (
-            <div className="planner-error" role="alert">
-              API Presets Error: {presetsError}
-            </div>
-          )}
+    <div className="flex flex-col gap-4" data-testid="indoor-map-editor">
+      {/* Tool Selector + Slice Altitude */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0B0E11]/80 p-1">
+          {(
+            [
+              ['start', 'Start', Flag],
+              ['waypoint', 'Waypoint', MapPin],
+              ['goal', 'Goal', Target],
+              ['obstacle', 'Obstacle', Box],
+            ] as [MapEditorTool, string, typeof Flag][]
+          ).map(([id, label, Icon]) => (
+            <Toggle
+              key={id}
+              pressed={tool === id}
+              onPressedChange={(pressed) => {
+                if (pressed) setTool(id)
+              }}
+              data-testid={`tool-${id}`}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-400 transition hover:text-white data-[pressed]:bg-[#D4FF33] data-[pressed]:text-[#0B0E11] data-[pressed]:font-semibold"
+            >
+              <Icon size={13} />
+              <span>{label}</span>
+            </Toggle>
+          ))}
         </div>
 
-        {/* Active Altitude Slider */}
-        <div className="planner-section">
-          <div className="planner-row">
-            <label className="planner-label" htmlFor="altitude-slider">
-              Active Altitude (Y)
-            </label>
-            <strong className="planner-mono" data-testid="active-altitude-value">
-              {activeY.toFixed(1)} m
-            </strong>
-          </div>
+        <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0E11]/80 px-2.5 py-1">
+          <span className="text-[11px] font-medium text-slate-400">Slice Y</span>
           <input
-            id="altitude-slider"
-            data-testid="altitude-slider"
             type="range"
+            data-testid="altitude-slider"
             min={0.2}
             max={maxSliderY}
             step={0.1}
             value={Math.min(activeY, maxSliderY)}
             onChange={(e) => onChangeActiveY(Number(e.target.value))}
-            className="planner-range"
+            className="w-24 accent-[#D4FF33]"
           />
-        </div>
-
-        {/* Tool Mode Selector */}
-        <div className="planner-section">
-          <span className="planner-label">Click Mode on 2D Map</span>
-          <div className="planner-tools">
-            {(
-              [
-                ['start', 'Start', Flag],
-                ['waypoint', 'Waypoint', MapPin],
-                ['goal', 'Goal', Target],
-                ['obstacle', 'Obstacle', Box],
-              ] as [MapEditorTool, string, typeof Flag][]
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                type="button"
-                data-testid={`tool-${id}`}
-                data-active={tool === id}
-                className="planner-tool-btn"
-                onClick={() => setTool(id)}
-              >
-                <Icon size={13} />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          {tool === 'obstacle' && (
-            <div className="planner-obs-dims">
-              <label>
-                W(X)
-                <input
-                  type="number"
-                  min={0.2}
-                  max={6}
-                  step={0.2}
-                  value={obsSize.x}
-                  onChange={(e) => setObsSize((s) => ({ ...s, x: Math.max(0.2, Number(e.target.value) || 0.2) }))}
-                />
-              </label>
-              <label>
-                D(Z)
-                <input
-                  type="number"
-                  min={0.2}
-                  max={6}
-                  step={0.2}
-                  value={obsSize.z}
-                  onChange={(e) => setObsSize((s) => ({ ...s, z: Math.max(0.2, Number(e.target.value) || 0.2) }))}
-                />
-              </label>
-              <label>
-                H(Y)
-                <input
-                  type="number"
-                  min={0.3}
-                  max={activeMap.heightY}
-                  step={0.2}
-                  value={obsSize.y}
-                  onChange={(e) => setObsSize((s) => ({ ...s, y: Math.max(0.3, Number(e.target.value) || 0.3) }))}
-                />
-              </label>
-            </div>
-          )}
-        </div>
-
-        {/* Interactive 2D Top-Down HTML5 Canvas */}
-        <div className="planner-canvas-wrap">
-          <canvas
-            ref={canvasRef}
-            data-testid="map-editor-canvas"
-            className="planner-canvas"
-            style={{ width: CANVAS_W, height: CANVAS_H }}
-            onClick={handleCanvasClick}
-            onMouseMove={handleCanvasMove}
-            onMouseLeave={() => setHoverXZ(null)}
-          />
-          <div className="planner-canvas-footer">
-            <span>
-              {hoverXZ
-                ? `X:${hoverXZ.x.toFixed(1)}m  Y:${activeY.toFixed(1)}m  Z:${hoverXZ.z.toFixed(1)}m`
-                : `r=${activeMap.uavRadius.toFixed(2)}m • ${obstacles.length} obstacles`}
-            </span>
-            <span>WPs: {inspectionWaypoints.length}</span>
-          </div>
-        </div>
-
-        {/* Algorithms & Smoothing */}
-        <div className="planner-section planner-row">
-          <div className="planner-algo-group">
-            {(['astar', 'rrt_star'] as PlannerAlgorithm[]).map((algo) => (
-              <button
-                key={algo}
-                type="button"
-                className="planner-chip"
-                data-active={algorithms.includes(algo)}
-                onClick={() => onToggleAlgorithm(algo)}
-              >
-                {algo === 'astar' ? 'A*' : 'RRT*'}
-              </button>
-            ))}
-          </div>
-          <select
-            aria-label="Smoothing Method"
-            className="planner-select planner-select--compact"
-            value={smoothing}
-            onChange={(e) => onChangeSmoothing(e.target.value as SmoothingMethod)}
-          >
-            <option value="bspline">B-Spline</option>
-            <option value="corner_rounding">Corner Round</option>
-            <option value="none">None</option>
-          </select>
-        </div>
-
-        {/* Run Planner & Utility Actions */}
-        <div className="planner-actions">
-          <button
-            type="button"
-            data-testid="run-planner-btn"
-            className="planner-run-btn"
-            disabled={planning}
-            onClick={onRunPlanner}
-          >
-            <Play size={15} />
-            <span>{planning ? 'Planning...' : 'Run Planner'}</span>
-          </button>
-          <button
-            type="button"
-            className="planner-icon-btn"
-            title="Clear Inspection Waypoints"
-            onClick={onClearWaypoints}
-          >
-            <Trash2 size={14} />
-          </button>
-          <button
-            type="button"
-            className="planner-icon-btn"
-            title="Reset Map & Obstacles"
-            onClick={onResetMap}
-          >
-            <RotateCcw size={14} />
-          </button>
+          <span className="w-11 text-right font-mono text-xs font-semibold text-[#D4FF33]" data-testid="active-altitude-value">
+            {activeY.toFixed(1)}m
+          </span>
         </div>
       </div>
-    </aside>
+
+      {/* Obstacle Dimensions when Obstacle Tool is active */}
+      {tool === 'obstacle' && (
+        <div className="grid grid-cols-3 gap-2.5 rounded-xl border border-white/10 bg-[#0B0E11]/60 p-2.5">
+          <DimStepper
+            label="Width X (m)"
+            value={obsSize.x}
+            min={0.2}
+            max={6}
+            onChange={(x) => setObsSize((s) => ({ ...s, x }))}
+          />
+          <DimStepper
+            label="Depth Z (m)"
+            value={obsSize.z}
+            min={0.2}
+            max={6}
+            onChange={(z) => setObsSize((s) => ({ ...s, z }))}
+          />
+          <DimStepper
+            label="Height Y (m)"
+            value={obsSize.y}
+            min={0.3}
+            max={activeMap.heightY}
+            onChange={(y) => setObsSize((s) => ({ ...s, y }))}
+          />
+        </div>
+      )}
+
+      {/* Interactive 2D Canvas */}
+      <div className="flex flex-col gap-1.5">
+        <canvas
+          ref={canvasRef}
+          data-testid="map-editor-canvas"
+          style={{ width: '100%', maxWidth: CANVAS_W, height: 'auto', aspectRatio: `${CANVAS_W} / ${CANVAS_H}` }}
+          className="mx-auto block cursor-crosshair rounded-xl border border-white/10 bg-[#0B0E11]"
+          onClick={handleCanvasClick}
+          onMouseMove={(e) => setHoverXZ(getPointerWorldXZ(e))}
+          onMouseLeave={() => setHoverXZ(null)}
+        />
+        <div className="flex items-center justify-between px-1 font-mono text-[11px] text-slate-400">
+          <span>
+            {hoverXZ
+              ? `X: ${hoverXZ.x.toFixed(1)}m · Y: ${activeY.toFixed(1)}m · Z: ${hoverXZ.z.toFixed(1)}m`
+              : `Click canvas to place ${tool.toUpperCase()} • r=${activeMap.uavRadius.toFixed(2)}m • ${obstacles.length} obstacles`}
+          </span>
+          <span className="text-slate-300">WPs: {inspectionWaypoints.length}</span>
+        </div>
+      </div>
+
+      {/* Action Footer */}
+      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClearWaypoints}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+          >
+            <Trash2 size={13} />
+            <span>Clear WPs</span>
+          </button>
+          <button
+            type="button"
+            onClick={onResetMap}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+          >
+            <RotateCcw size={13} />
+            <span>Reset Map</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          disabled={planning}
+          onClick={onRunPlanner}
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#D4FF33] px-4 text-xs font-semibold text-[#0B0E11] transition hover:bg-[#e1ff66] disabled:cursor-wait disabled:opacity-60"
+        >
+          <Play size={13} fill="currentColor" />
+          <span>{planning ? 'Planning...' : 'Run Planner'}</span>
+        </button>
+      </div>
+    </div>
   )
 }
