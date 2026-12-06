@@ -11,12 +11,23 @@ import {
 } from 'three'
 import type { Obstacle3D } from '../../types/drone'
 
-export type VisualObstacleKind = 'table' | 'cabinet' | 'rack' | 'wall' | 'zone'
+export type VisualObstacleKind =
+  | 'table'
+  | 'cabinet'
+  | 'rack'
+  | 'wall'
+  | 'zone'
+  | 'sofa'
+  | 'bed'
+  | 'fridge'
 
 export function classifyObstacleVisual(obs: Obstacle3D): VisualObstacleKind {
   const token = `${obs.id} ${obs.name}`.toLowerCase()
   if (obs.kind === 'wall') return 'wall'
   if (obs.kind === 'rack' || /rack|shelf/.test(token)) return 'rack'
+  if (/sofa|couch/.test(token)) return 'sofa'
+  if (/\bbed\b/.test(token)) return 'bed'
+  if (/fridge|refrigerator/.test(token)) return 'fridge'
   if (obs.kind === 'furniture') {
     if (/table|desk/.test(token) || obs.size.y <= 1.1) return 'table'
     return 'cabinet'
@@ -51,7 +62,7 @@ function addCrispEdges(mesh: Mesh, color: number, opacity = 0.45) {
  * clipped 1m tile grid (opacity 0.15), and 0.4m cutaway perimeter walls.
  * Purely visual: perimeter walls sit outside [-widthX/2, +widthX/2] x [-depthZ/2, +depthZ/2].
  */
-export function buildDioramaBase(widthX: number, depthZ: number): Group {
+export function buildDioramaBase(widthX: number, depthZ: number, floorColor = 0x262b33): Group {
   const group = new Group()
   group.name = 'diorama-base'
 
@@ -61,9 +72,9 @@ export function buildDioramaBase(widthX: number, depthZ: number): Group {
   const outerW = widthX + wallThick * 2
   const outerD = depthZ + wallThick * 2
 
-  // 1. Thick architectural floor slab (#262B33)
+  // 1. Thick architectural floor slab (default #262B33, warmer #323741 for family_house)
   const slabMat = new MeshStandardMaterial({
-    color: 0x262b33,
+    color: floorColor,
     roughness: 0.88,
     metalness: 0.06,
   })
@@ -405,6 +416,225 @@ function createProceduralZone(w: number, h: number, d: number, isWarning: boolea
 }
 
 /**
+ * Procedural Sofa: cushioned seat base + low backrest + armrests, strictly within (w, h, d).
+ */
+function createProceduralSofa(w: number, h: number, d: number, isWarning: boolean): Group {
+  const group = new Group()
+  const fabricMat = new MeshStandardMaterial({
+    color: isWarning ? 0xa3434a : 0x5c6f82,
+    roughness: 0.88,
+    metalness: 0.04,
+  })
+  const cushionMat = new MeshStandardMaterial({
+    color: isWarning ? 0xb5545b : 0x718599,
+    roughness: 0.9,
+    metalness: 0.02,
+  })
+  const legMat = new MeshStandardMaterial({
+    color: 0x2a241f,
+    roughness: 0.78,
+    metalness: 0.1,
+  })
+
+  const legH = Math.min(0.08, h * 0.12)
+  const baseH = h * 0.34
+  const cushionH = h * 0.18
+  const seatTopY = legH + baseH + cushionH
+  const armH = Math.min(h * 0.72, seatTopY + h * 0.18)
+
+  // Recessed base plinth
+  const base = new Mesh(new BoxGeometry(w * 0.96, baseH, d * 0.96), fabricMat)
+  base.position.set(0, legH + baseH / 2, 0)
+  group.add(base)
+
+  // Corner legs
+  const legSize = Math.min(0.06, w * 0.08, d * 0.08)
+  const lx = w / 2 - legSize * 1.2
+  const lz = d / 2 - legSize * 1.2
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const leg = new Mesh(new BoxGeometry(legSize, legH, legSize), legMat)
+      leg.position.set(sx * lx, legH / 2, sz * lz)
+      group.add(leg)
+    }
+  }
+
+  if (w >= d) {
+    const backT = Math.min(0.2, d * 0.24)
+    const armT = Math.min(0.16, w * 0.09)
+    const innerW = Math.max(0.1, w - armT * 2 - 0.02)
+    const seatD = Math.max(0.1, d - backT - 0.02)
+
+    // Backrest along -Z edge
+    const back = new Mesh(new BoxGeometry(w, h - legH, backT), fabricMat)
+    back.position.set(0, legH + (h - legH) / 2, -d / 2 + backT / 2)
+    group.add(back)
+    group.add(addCrispEdges(back, 0x94a8bd, 0.25))
+
+    // Two armrests along ±X
+    for (const sx of [-1, 1]) {
+      const arm = new Mesh(new BoxGeometry(armT, armH - legH, d - backT), fabricMat)
+      arm.position.set(sx * (w / 2 - armT / 2), legH + (armH - legH) / 2, backT / 2)
+      group.add(arm)
+    }
+
+    // Seat cushions (3 segments)
+    const segCount = w >= 1.8 ? 3 : 2
+    const segW = innerW / segCount - 0.02
+    for (let i = 0; i < segCount; i++) {
+      const cx = -innerW / 2 + (i + 0.5) * (innerW / segCount)
+      const cush = new Mesh(new BoxGeometry(segW, cushionH, seatD), cushionMat)
+      cush.position.set(cx, legH + baseH + cushionH / 2, backT / 2)
+      group.add(cush)
+    }
+  } else {
+    const backT = Math.min(0.2, w * 0.24)
+    const armT = Math.min(0.16, d * 0.09)
+    const innerD = Math.max(0.1, d - armT * 2 - 0.02)
+    const seatW = Math.max(0.1, w - backT - 0.02)
+
+    const back = new Mesh(new BoxGeometry(backT, h - legH, d), fabricMat)
+    back.position.set(-w / 2 + backT / 2, legH + (h - legH) / 2, 0)
+    group.add(back)
+    group.add(addCrispEdges(back, 0x94a8bd, 0.25))
+
+    for (const sz of [-1, 1]) {
+      const arm = new Mesh(new BoxGeometry(w - backT, armH - legH, armT), fabricMat)
+      arm.position.set(backT / 2, legH + (armH - legH) / 2, sz * (d / 2 - armT / 2))
+      group.add(arm)
+    }
+
+    const cush = new Mesh(new BoxGeometry(seatW, cushionH, innerD), cushionMat)
+    cush.position.set(backT / 2, legH + baseH + cushionH / 2, 0)
+    group.add(cush)
+  }
+
+  enableShadows(group, true, true)
+  return group
+}
+
+/**
+ * Procedural Bed: wooden frame + mattress + headboard + pillows, strictly within (w, h, d).
+ */
+function createProceduralBed(w: number, h: number, d: number, isWarning: boolean): Group {
+  const group = new Group()
+  const frameMat = new MeshStandardMaterial({
+    color: isWarning ? 0x943c42 : 0x6b4f3a,
+    roughness: 0.72,
+    metalness: 0.06,
+  })
+  const mattressMat = new MeshStandardMaterial({
+    color: 0xd9dee6,
+    roughness: 0.9,
+    metalness: 0.02,
+  })
+  const blanketMat = new MeshStandardMaterial({
+    color: isWarning ? 0xb5545b : 0x4e647a,
+    roughness: 0.88,
+    metalness: 0.03,
+  })
+  const pillowMat = new MeshStandardMaterial({
+    color: 0xeef2f7,
+    roughness: 0.92,
+    metalness: 0.0,
+  })
+
+  const frameH = h * 0.35
+  const mattressH = h * 0.35
+  const pillowH = Math.min(h * 0.22, h - frameH - mattressH)
+  const headT = Math.min(0.12, d * 0.08)
+
+  // Bed frame
+  const frame = new Mesh(new BoxGeometry(w, frameH, d), frameMat)
+  frame.position.set(0, frameH / 2, 0)
+  group.add(frame)
+  group.add(addCrispEdges(frame, 0x8a6950, 0.28))
+
+  // Headboard at +Z edge up to full height h
+  const headboard = new Mesh(new BoxGeometry(w, h, headT), frameMat)
+  headboard.position.set(0, h / 2, d / 2 - headT / 2)
+  group.add(headboard)
+
+  // Mattress
+  const matW = w * 0.94
+  const matD = Math.max(0.2, d - headT - 0.06)
+  const mattress = new Mesh(new BoxGeometry(matW, mattressH, matD), mattressMat)
+  mattress.position.set(0, frameH + mattressH / 2, -headT / 2)
+  group.add(mattress)
+
+  // Folded blanket covering lower 60% of mattress
+  const blanketD = matD * 0.58
+  const blanket = new Mesh(new BoxGeometry(matW * 1.01, 0.04, blanketD), blanketMat)
+  blanket.position.set(0, frameH + mattressH + 0.01, -headT / 2 - (matD - blanketD) / 2)
+  group.add(blanket)
+
+  // Two pillows near headboard
+  const pillowW = matW * 0.38
+  const pillowD = Math.min(0.42, matD * 0.22)
+  const pillowY = frameH + mattressH + pillowH / 2
+  const pillowZ = d / 2 - headT - pillowD / 2 - 0.08
+  for (const sx of [-1, 1]) {
+    const pillow = new Mesh(new BoxGeometry(pillowW, pillowH, pillowD), pillowMat)
+    pillow.position.set(sx * (matW * 0.24), pillowY, pillowZ)
+    group.add(pillow)
+  }
+
+  enableShadows(group, true, true)
+  return group
+}
+
+/**
+ * Procedural Refrigerator: matte silver-white body + freezer/fridge door seam + vertical handles,
+ * strictly within (w, h, d).
+ */
+function createProceduralFridge(w: number, h: number, d: number, isWarning: boolean): Group {
+  const group = new Group()
+  const bodyMat = new MeshStandardMaterial({
+    color: isWarning ? 0xc97b7f : 0xd8dde4,
+    roughness: 0.52,
+    metalness: 0.32,
+  })
+  const seamMat = new MeshStandardMaterial({
+    color: 0x2b313a,
+    roughness: 0.8,
+    metalness: 0.2,
+  })
+  const handleMat = new MeshStandardMaterial({
+    color: 0x8b95a3,
+    roughness: 0.32,
+    metalness: 0.65,
+  })
+
+  const bodyW = w * 0.96
+  const bodyD = d * 0.94
+  const body = new Mesh(new BoxGeometry(bodyW, h, bodyD), bodyMat)
+  body.position.set(0, h / 2, 0)
+  group.add(body)
+  group.add(addCrispEdges(body, 0x9aa4b2, 0.35))
+
+  // Horizontal freezer/fridge split seam at 68% height on the front face (-X facing room interior)
+  const seamH = 0.018
+  const seam = new Mesh(new BoxGeometry(bodyW + 0.01, seamH, bodyD + 0.01), seamMat)
+  seam.position.set(0, h * 0.68, 0)
+  group.add(seam)
+
+  // Subtle vertical door handles along -X front face (kept strictly within [-w/2, +w/2])
+  const handleThick = Math.min(0.02, (w - bodyW) / 2)
+  const handleX = -bodyW / 2 - handleThick / 2
+  const handleZ = bodyD * 0.32
+  const upperHandle = new Mesh(new BoxGeometry(handleThick, h * 0.18, 0.025), handleMat)
+  upperHandle.position.set(handleX, h * 0.82, handleZ)
+  group.add(upperHandle)
+
+  const lowerHandle = new Mesh(new BoxGeometry(handleThick, h * 0.28, 0.025), handleMat)
+  lowerHandle.position.set(handleX, h * 0.48, handleZ)
+  group.add(lowerHandle)
+
+  enableShadows(group, true, true)
+  return group
+}
+
+/**
  * Creates a semantic procedural 3D obstacle strictly honoring obs.size (x, y, z)
  * with base centered at local (0, 0, 0) and top at y = obs.size.y.
  */
@@ -423,6 +653,15 @@ export function createSemanticObstacle(obs: Obstacle3D): Group {
       break
     case 'rack':
       meshGroup = createProceduralRack(w, h, d, isWarning, obs.id)
+      break
+    case 'sofa':
+      meshGroup = createProceduralSofa(w, h, d, isWarning)
+      break
+    case 'bed':
+      meshGroup = createProceduralBed(w, h, d, isWarning)
+      break
+    case 'fridge':
+      meshGroup = createProceduralFridge(w, h, d, isWarning)
       break
     case 'zone':
       meshGroup = createProceduralZone(w, h, d, isWarning)

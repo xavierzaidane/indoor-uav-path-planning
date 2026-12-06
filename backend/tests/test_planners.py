@@ -71,16 +71,27 @@ def test_astar_family_house_through_doorway() -> None:
     assert res.nodes_expanded > 0
     assert_path_valid(grid, res.raw_path, preset.defaultWaypoints[0], preset.defaultWaypoints[-1])
 
-    # Verify the path actually crosses z = 0 inside the 1.2m doorway (x in [-0.6, 0.6])
-    crossed_doorway = False
+    # Verify every crossing of z = 0 passes through one of the 1.3m horizontal-wall doorways
+    # (West: x in [-3.15, -1.85], East: x in [+1.85, +3.15]), and every crossing of x = 0 passes
+    # through one of the 1.3m vertical-wall doorways (South: z in [-3.15, -1.85], North: z in [+1.85, +3.15]).
+    crossed_z_doorway = False
+    crossed_x_doorway = False
     for i in range(len(res.raw_path) - 1):
         a, b = res.raw_path[i], res.raw_path[i + 1]
         if (a.z <= 0.0 <= b.z) or (b.z <= 0.0 <= a.z):
             t = 0.0 if abs(b.z - a.z) < 1e-9 else (0.0 - a.z) / (b.z - a.z)
             x_at_door = a.x + (b.x - a.x) * t
-            assert abs(x_at_door) < 0.6, f"Crossed z=0 outside doorway at x={x_at_door}"
-            crossed_doorway = True
-    assert crossed_doorway is True
+            in_h_door = abs(x_at_door + 2.5) < 0.65 or abs(x_at_door - 2.5) < 0.65
+            assert in_h_door, f"Crossed z=0 outside 1.3m doorway at x={x_at_door}"
+            crossed_z_doorway = True
+        if (a.x <= 0.0 <= b.x) or (b.x <= 0.0 <= a.x):
+            t = 0.0 if abs(b.x - a.x) < 1e-9 else (0.0 - a.x) / (b.x - a.x)
+            z_at_door = a.z + (b.z - a.z) * t
+            in_v_door = abs(z_at_door + 2.5) < 0.65 or abs(z_at_door - 2.5) < 0.65
+            assert in_v_door, f"Crossed x=0 outside 1.3m doorway at z={z_at_door}"
+            crossed_x_doorway = True
+    assert crossed_z_doorway is True
+    assert crossed_x_doorway is True
 
 
 def test_astar_warehouse_aisles() -> None:

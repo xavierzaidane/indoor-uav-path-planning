@@ -438,7 +438,8 @@ function buildLayerScene(
   const uavRadius = indoorMap?.uavRadius ?? 0.35
 
   // 1. Isometric Architectural Diorama Base (0.25m slab + 0.15 opacity tile grid + 0.4m cutaway walls)
-  const dioramaBase = buildDioramaBase(floorW, floorD)
+  const floorColor = indoorMap?.id === 'family_house' ? 0x323741 : 0x262b33
+  const dioramaBase = buildDioramaBase(floorW, floorD, floorColor)
   root.add(dioramaBase)
 
   // 2. Subtle active altitude slice hairline

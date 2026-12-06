@@ -14,66 +14,77 @@ from .occupancy_grid import IndoorMapConfig, Obstacle3D, Vector3M
 
 
 def build_family_house_preset() -> IndoorMapConfig:
-    """Family House: 12m x 10m x 3m.
+    """Family House: 14m x 12m x 3m, 4 functional rooms.
 
-    Features:
-    - Interior partition wall at z = 0 with a 1.2m wide doorway centered at x = 0
-      (x in [-0.6, +0.6]). With uavRadius = 0.35m (0.7m diameter), a 0.5m free
-      corridor remains open.
-    - Dining table of height 0.8m (passable overhead at y = 1.6m).
-    - Tall wardrobe/cabinet of height 2.2m (blocks mid-altitude flight at y = 1.6m).
+    Partitions: horizontal wall at z = 0 and vertical wall at x = 0 (0.2m thick, 3.0m tall)
+    meeting solidly at the room center (0.0, 0.0) [equivalent to (7.0, 6.0) in 0..14 x 0..12],
+    with four 1.3m doorways connecting adjacent rooms (safe for uavRadius=0.35m + smoothing):
+      - West doorway  (z = 0, x in [-3.15, -1.85], center -2.5): Living <-> Bedroom
+      - North doorway (x = 0, z in [+1.85, +3.15], center +2.5): Bedroom <-> Study
+      - South doorway (x = 0, z in [-3.15, -1.85], center -2.5): Living <-> Kitchen & Dining
+      - East doorway  (z = 0, x in [+1.85, +3.15], center +2.5): Kitchen & Dining <-> Study
     """
+
+    def obs(
+        oid: str,
+        name: str,
+        x: float,
+        z: float,
+        sx: float,
+        sy: float,
+        sz: float,
+        kind: str = "furniture",
+    ) -> Obstacle3D:
+        return Obstacle3D(
+            id=oid,
+            name=name,
+            kind=kind,  # type: ignore[arg-type]
+            position=Vector3M(x=x, y=0.0, z=z),
+            size=Vector3M(x=sx, y=sy, z=sz),
+        )
+
     return IndoorMapConfig(
         id="family_house",
-        name="Family House (12m x 10m x 3m)",
+        name="Family House (14m x 12m x 3m)",
         description=(
-            "Residential indoor layout with a 1.2m doorway, 0.8m dining table, "
-            "and 2.2m wardrobe for 3D obstacle clearance evaluation."
+            "4-room residential layout (Living, Kitchen & Dining, Bedroom, Study) "
+            "with solid center wall junction, four 1.3m doorways, and low/tall furniture."
         ),
-        widthX=12.0,
-        depthZ=10.0,
+        widthX=14.0,
+        depthZ=12.0,
         heightY=3.0,
         resolution=0.1,
         uavRadius=0.35,
         obstacles=[
-            # Left partition wall: x in [-6.0, -0.6] -> width 5.4m, center -3.3m
-            Obstacle3D(
-                id="house-wall-left",
-                name="Partition Wall (Left)",
-                kind="wall",
-                position=Vector3M(x=-3.3, y=0.0, z=0.0),
-                size=Vector3M(x=5.4, y=3.0, z=0.2),
-            ),
-            # Right partition wall: x in [+0.6, +6.0] -> width 5.4m, center +3.3m
-            # Leaves a 1.2m doorway gap at x in [-0.6, +0.6]
-            Obstacle3D(
-                id="house-wall-right",
-                name="Partition Wall (Right)",
-                kind="wall",
-                position=Vector3M(x=3.3, y=0.0, z=0.0),
-                size=Vector3M(x=5.4, y=3.0, z=0.2),
-            ),
-            # Dining table: height 0.8m
-            Obstacle3D(
-                id="house-table",
-                name="Dining Table (0.8m)",
-                kind="furniture",
-                position=Vector3M(x=-2.5, y=0.0, z=-2.5),
-                size=Vector3M(x=2.0, y=0.8, z=1.2),
-            ),
-            # Tall cabinet / wardrobe: height 2.2m
-            Obstacle3D(
-                id="house-cabinet",
-                name="Wardrobe Cabinet (2.2m)",
-                kind="furniture",
-                position=Vector3M(x=3.2, y=0.0, z=2.5),
-                size=Vector3M(x=1.6, y=2.2, z=1.0),
-            ),
+            # Partition walls meeting tightly at room center (0.0, 0.0) with 1.3m doorways
+            # Horizontal wall along z = 0 (doors at x in [-3.15, -1.85] and [+1.85, +3.15])
+            obs("house-wall-h-west", "Partition Wall H (West)", -5.075, 0.0, 3.85, 3.0, 0.2, "wall"),
+            obs("house-wall-h-center", "Partition Wall H (Center)", 0.0, 0.0, 3.7, 3.0, 0.2, "wall"),
+            obs("house-wall-h-east", "Partition Wall H (East)", 5.075, 0.0, 3.85, 3.0, 0.2, "wall"),
+            # Vertical wall along x = 0 (doors at z in [-3.15, -1.85] and [+1.85, +3.15])
+            obs("house-wall-v-south", "Partition Wall V (South)", 0.0, -4.575, 0.2, 3.0, 2.85, "wall"),
+            obs("house-wall-v-center", "Partition Wall V (Center)", 0.0, 0.0, 0.2, 3.0, 3.7, "wall"),
+            obs("house-wall-v-north", "Partition Wall V (North)", 0.0, 4.575, 0.2, 3.0, 2.85, "wall"),
+            # a. Living Room (x < 0, z < 0)
+            obs("house-sofa", "Sofa (0.75m)", -5.0, -5.2, 2.4, 0.75, 0.9),
+            obs("house-coffee-table", "Coffee Table (0.45m)", -5.0, -3.8, 1.2, 0.45, 0.6),
+            obs("house-tv-console", "TV Console (0.6m)", -5.0, -0.8, 1.8, 0.6, 0.45),
+            # b. Kitchen & Dining (x > 0, z < 0) — clear of South (x=0, z=-2.5) and East (x=2.5, z=0) doors
+            obs("house-dining-table", "Dining Table (0.8m)", 3.2, -2.6, 2.0, 0.8, 1.2),
+            obs("house-kitchen-counter", "Kitchen Counter (0.9m)", 4.5, -5.6, 3.0, 0.9, 0.7),
+            obs("house-fridge", "Refrigerator (2.0m)", 6.5, -1.2, 0.8, 2.0, 0.8),
+            # c. Bedroom (x < 0, z > 0)
+            obs("house-bed", "Bed (0.6m)", -4.5, 4.4, 2.0, 0.6, 2.2),
+            obs("house-wardrobe", "Wardrobe Cabinet (2.2m)", -6.45, 1.5, 1.0, 2.2, 1.6),
+            obs("house-study-desk", "Study Desk (0.75m)", -1.2, 5.4, 1.4, 0.75, 0.7),
+            # d. Study / Utility Room (x > 0, z > 0)
+            obs("house-bookshelf", "Bookshelf (2.0m)", 6.6, 3.5, 0.6, 2.0, 2.4),
         ],
         defaultWaypoints=[
-            Vector3M(x=-4.5, y=1.5, z=-3.5),
-            Vector3M(x=0.0, y=1.5, z=0.0),
-            Vector3M(x=4.5, y=1.5, z=3.8),
+            Vector3M(x=-4.0, y=1.4, z=-3.2),  # Start - Living Room (near Coffee Table)
+            Vector3M(x=2.5, y=1.6, z=-2.5),   # WP1 - Kitchen & Dining (through South door, over Dining Table)
+            Vector3M(x=2.5, y=1.5, z=1.8),    # WP2 - Study entry (through East door)
+            Vector3M(x=4.5, y=1.4, z=4.2),    # Goal - Study Room
         ],
     )
 

@@ -32,34 +32,52 @@ def test_voxel_grid_dtype_and_encoding_values() -> None:
     grid = OccupancyGrid3D(preset)
 
     assert grid.grid.dtype == np.uint8
-    assert grid.grid.shape == (120, 30, 100)  # 12m x 3m x 10m at 0.1m resolution
+    assert grid.grid.shape == (140, 30, 120)  # 14m x 3m x 12m at 0.1m resolution
     assert np.any(grid.grid == FREE)
     assert np.any(grid.grid == PHYSICAL_OBSTACLE)
     assert np.any(grid.grid == INFLATED_SAFETY_ZONE)
 
 
-def test_family_house_doorway_passable_and_furniture_heights() -> None:
-    """1.2m doorway is passable for uavRadius=0.35m (0.7m diameter); 0.8m table vs 2.2m cabinet."""
+def test_family_house_rooms_doorways_and_furniture_heights() -> None:
+    """Solid center junction at (0, 0), four 1.3m doorways passable for uavRadius=0.35m."""
     preset = build_family_house_preset()
     grid = OccupancyGrid3D(preset)
 
-    # 1.2m doorway centered at x=0, z=0: 1.2 - 2*0.35 = 0.5m free opening
-    assert grid.get_cell(0.0, 1.5, 0.0) == FREE
-    assert grid.is_free(0.0, 1.5, 0.0) is True
-    assert grid.is_segment_free((0.0, 1.5, -2.5), (0.0, 1.5, 2.5)) is True
+    # Center wall junction (0, 1.5, 0) must be solid PHYSICAL_OBSTACLE (no central gap)
+    assert grid.get_cell(0.0, 1.5, 0.0) == PHYSICAL_OBSTACLE
+    assert grid.is_free(0.0, 1.5, 0.0) is False
 
-    # Partition wall solid & inflated check
-    assert grid.get_cell(-3.0, 1.5, 0.0) == PHYSICAL_OBSTACLE
-    assert grid.is_segment_free((-3.0, 1.5, -2.0), (-3.0, 1.5, 2.0)) is False
+    # Four 1.3m doorways at (-2.5, 1.5, 0), (+2.5, 1.5, 0), (0, 1.5, -2.5), (0, 1.5, +2.5)
+    for door in [(-2.5, 1.5, 0.0), (2.5, 1.5, 0.0), (0.0, 1.5, -2.5), (0.0, 1.5, 2.5)]:
+        assert grid.get_cell(*door) == FREE
+        assert grid.is_free(*door) is True
+    assert grid.is_segment_free((-2.5, 1.5, -1.5), (-2.5, 1.5, 1.5)) is True  # West doorway
+    assert grid.is_segment_free((2.5, 1.5, -1.5), (2.5, 1.5, 1.5)) is True    # East doorway
+    assert grid.is_segment_free((-1.5, 1.5, -2.5), (1.5, 1.5, -2.5)) is True  # South doorway
+    assert grid.is_segment_free((-1.5, 1.5, 2.5), (1.5, 1.5, 2.5)) is True    # North doorway
 
-    # 0.8m dining table at (-2.5, 0..0.8, -2.5)
-    assert grid.get_cell(-2.5, 0.5, -2.5) == PHYSICAL_OBSTACLE
-    assert grid.get_cell(-2.5, 1.0, -2.5) == INFLATED_SAFETY_ZONE  # 0.8 + 0.35 = 1.15m
-    assert grid.is_free(-2.5, 1.6, -2.5) is True  # Safe to fly over table
+    # Partition walls solid & block straight traversal outside doorways
+    assert grid.get_cell(-5.0, 1.5, 0.0) == PHYSICAL_OBSTACLE
+    assert grid.get_cell(0.0, 1.5, -4.5) == PHYSICAL_OBSTACLE
+    assert grid.is_segment_free((-5.0, 1.5, -1.5), (-5.0, 1.5, 1.5)) is False
+    assert grid.is_segment_free((-1.5, 1.5, -1.0), (1.5, 1.5, -1.0)) is False
 
-    # 2.2m wardrobe cabinet at (3.2, 0..2.2, 2.5) blocks mid-altitude flight
-    assert grid.get_cell(3.2, 1.6, 2.5) == PHYSICAL_OBSTACLE
-    assert grid.is_free(3.2, 1.6, 2.5) is False
+    # 0.8m dining table at (3.2, 0..0.8, -2.6)
+    assert grid.get_cell(3.2, 0.5, -2.6) == PHYSICAL_OBSTACLE
+    assert grid.get_cell(3.2, 1.0, -2.6) == INFLATED_SAFETY_ZONE  # 0.8 + 0.35 = 1.15m
+    assert grid.is_free(3.2, 1.6, -2.6) is True  # Safe to fly over table
+
+    # Low furniture (sofa 0.75m, bed 0.6m) passable overhead at y = 1.6m
+    assert grid.is_free(-5.0, 1.6, -5.2) is True
+    assert grid.is_free(-4.5, 1.6, 4.4) is True
+
+    # Tall furniture (wardrobe 2.2m, fridge 2.0m, bookshelf 2.0m) blocks mid-altitude flight
+    assert grid.get_cell(-6.45, 1.6, 1.5) == PHYSICAL_OBSTACLE
+    assert grid.is_free(-6.45, 1.6, 1.5) is False
+    assert grid.get_cell(6.5, 1.6, -1.2) == PHYSICAL_OBSTACLE
+    assert grid.is_free(6.5, 1.6, -1.2) is False
+    assert grid.get_cell(6.6, 1.6, 3.5) == PHYSICAL_OBSTACLE
+    assert grid.is_free(6.6, 1.6, 3.5) is False
 
 
 def test_warehouse_racks_aisles_and_dead_end() -> None:
@@ -118,7 +136,7 @@ def test_fastapi_presets_and_plan_endpoints() -> None:
     preset_ids = {item["map"]["id"] for item in data}
     assert preset_ids == {"family_house", "warehouse", "failure_cases"}
 
-    # POST /api/plan — valid straight traversal through family_house 1.2m doorway
+    # POST /api/plan — valid straight traversal through family_house 1.3m South doorway (x=0, z=-2.5)
     res_ok = client.post(
         "/api/plan",
         json={
@@ -126,9 +144,9 @@ def test_fastapi_presets_and_plan_endpoints() -> None:
             "algorithms": ["astar"],
             "smoothing": "bspline",
             "waypoints": [
-                {"x": 0.0, "y": 1.5, "z": -3.0},
-                {"x": 0.0, "y": 1.5, "z": 0.0},
-                {"x": 0.0, "y": 1.5, "z": 3.0},
+                {"x": -2.5, "y": 1.5, "z": -2.5},
+                {"x": 0.0, "y": 1.5, "z": -2.5},
+                {"x": 2.5, "y": 1.5, "z": -2.5},
             ],
         },
     )

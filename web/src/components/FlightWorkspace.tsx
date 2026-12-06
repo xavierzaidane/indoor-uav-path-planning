@@ -17,17 +17,18 @@ import type {
 
 const FALLBACK_MAP: IndoorMap = {
   id: 'family_house',
-  name: 'Family House (12m x 10m x 3m)',
-  widthX: 12,
-  depthZ: 10,
+  name: 'Family House (14m x 12m x 3m)',
+  widthX: 14,
+  depthZ: 12,
   heightY: 3,
   resolution: 0.1,
   uavRadius: 0.35,
   obstacles: [],
   defaultWaypoints: [
-    { x: -4.5, y: 1.5, z: -3.5 },
-    { x: 0.0, y: 1.5, z: 0.0 },
-    { x: 4.5, y: 1.5, z: 3.8 },
+    { x: -4.0, y: 1.4, z: -3.2 },
+    { x: 2.5, y: 1.6, z: -2.5 },
+    { x: 2.5, y: 1.5, z: 1.8 },
+    { x: 4.5, y: 1.4, z: 4.2 },
   ],
 }
 
@@ -44,9 +45,12 @@ export default function FlightWorkspace() {
   const [customObstacles, setCustomObstacles] = useState<Obstacle3D[]>([])
   const [activeY, setActiveY] = useState<number>(1.5)
 
-  const [startPoint, setStartPoint] = useState<Vector3M>({ x: -4.5, y: 1.5, z: -3.5 })
-  const [inspectionWaypoints, setInspectionWaypoints] = useState<Vector3M[]>([{ x: 0, y: 1.5, z: 0 }])
-  const [goalPoint, setGoalPoint] = useState<Vector3M>({ x: 4.5, y: 1.5, z: 3.8 })
+  const [startPoint, setStartPoint] = useState<Vector3M>({ x: -4.0, y: 1.4, z: -3.2 })
+  const [inspectionWaypoints, setInspectionWaypoints] = useState<Vector3M[]>([
+    { x: 2.5, y: 1.6, z: -2.5 },
+    { x: 2.5, y: 1.5, z: 1.8 },
+  ])
+  const [goalPoint, setGoalPoint] = useState<Vector3M>({ x: 4.5, y: 1.4, z: 4.2 })
 
   const [algorithmMode, setAlgorithmMode] = useState<AlgorithmMode>('astar')
   const [smoothing, setSmoothing] = useState<SmoothingMethod>('bspline')

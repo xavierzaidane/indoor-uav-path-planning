@@ -12,9 +12,9 @@ import type { PlanResponse } from '../types/drone'
 const sampleCtx: ExportContext = {
   map: {
     id: 'family_house',
-    name: 'Family House (12m x 10m x 3m)',
-    widthX: 12,
-    depthZ: 10,
+    name: 'Family House (14m x 12m x 3m)',
+    widthX: 14,
+    depthZ: 12,
     heightY: 3,
     resolution: 0.1,
     uavRadius: 0.35,
